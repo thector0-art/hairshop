@@ -73,6 +73,8 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
 .card.pick{transform:scale(1.07) rotate(-2deg);border-color:#ff5fa2}
 
 /* 미용실 */
+#lyBack{filter:drop-shadow(0 5px 6px rgba(120,40,90,.22))}
+#lyDeco{filter:drop-shadow(0 3px 3px rgba(120,40,90,.3))}
 #area{position:absolute;left:20px;top:100px;width:700px;height:680px;border-radius:44px;overflow:hidden;
  border:12px solid #ffe7a6;box-shadow:inset 0 0 0 6px #fff,0 10px 30px rgba(255,95,162,.25);
  background:radial-gradient(circle at 50% 40%,#ffffff 0%,#fff0f7 45%,#ffd7ea 100%)}
@@ -407,6 +409,13 @@ function defsAll(st,P){
   let s=`<linearGradient id="${P}h" x1="0" y1="0" x2="0" y2="1">${h.map((c,i)=>`<stop offset="${(i/(h.length-1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   s+=`<linearGradient id="${P}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,.4)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.12)}"/></linearGradient>`;
   s+=`<linearGradient id="${P}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(st.eye,-.45)}"/><stop offset="1" stop-color="${shade(st.eye,.45)}"/></linearGradient>`;
+  const DK='#6a2450';
+  s+=`<radialGradient id="${P}fs" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".2"/></radialGradient>`;
+  s+=`<radialGradient id="${P}hs" cx=".42" cy=".22" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".3"/></radialGradient>`;
+  s+=`<radialGradient id="${P}sh" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".25"/></radialGradient>`;
+  s+=`<linearGradient id="${P}cy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${DK}" stop-opacity=".26"/><stop offset=".22" stop-color="${DK}" stop-opacity="0"/><stop offset=".36" stop-color="#fff" stop-opacity=".34"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".3"/></linearGradient>`;
+  s+=`<radialGradient id="${P}gr"><stop offset="0" stop-color="${DK}" stop-opacity=".28"/><stop offset="1" stop-color="${DK}" stop-opacity="0"/></radialGradient>`;
+  s+=`<clipPath id="${P}fc"><path d="${FACE}"/></clipPath>`;
   s+=`<radialGradient id="${P}c"><stop offset="0" stop-color="#ff7f9c" stop-opacity=".45"/><stop offset="1" stop-color="#ff7f9c" stop-opacity="0"/></radialGradient>`;
   const pc='#ffffff',pat={
     stars:`<path d="${starD(12,12,7,3)}" fill="${pc}" opacity=".75"/>`,
@@ -438,7 +447,9 @@ function bangsStraight(){
 const BANG_S=bangsStraight();
 const BANG_SIDE='M112,206 C100,114 152,84 204,84 C252,84 300,114 288,206 C283,178 272,154 254,140 C236,158 200,166 162,164 C146,168 132,178 124,190 C118,196 114,200 112,206 Z';
 
-function hairBack(st,P){
+function vol(o,P){return o.replace(new RegExp('<(path|circle|ellipse)([^>]*?) fill="url\\(#'+P+'h\\)" stroke="[^"]*" stroke-width="[^"]*"([^>]*)/>','g'),(m,t,a,b)=>m+`<${t}${a} fill="url(#${P}hs)"${b}/>`);}
+function hairBack(st,P){return vol(hairBack0(st,P),P);}
+function hairBack0(st,P){
   const hl=hairLine(st),f=`fill="url(#${P}h)" stroke="${hl}" stroke-width="2"`;
   const str0=(d)=>`<path d="${d}" stroke="${hl}" stroke-width="2" fill="none" opacity=".35"/>`;
   const str=(d)=>str0(d)+`<path d="${d}" transform="translate(9,0)" stroke="#fff" stroke-width="4" fill="none" opacity=".22" stroke-linecap="round"/>`;
@@ -454,7 +465,8 @@ function hairBack(st,P){
   }
   return '';
 }
-function hairFront(st,P){
+function hairFront(st,P){return vol(hairFront0(st,P),P);}
+function hairFront0(st,P){
   const hl=hairLine(st),f=`fill="url(#${P}h)" stroke="${hl}" stroke-width="2"`;let o='';
   if(['long','wavy','bob'].includes(st.style))o+=`<path d="${LOCK}" ${f}/><path d="${mirror(LOCK)}" ${f}/>`;
   if(st.style==='braid'){
@@ -482,14 +494,14 @@ const SK={
 const SK_N={ballgown:'볼가운',aline:'A라인',tutu:'튜튜',tiered:'2단 프릴',puff:'퍼프 소매',idol:'아이돌'};
 function dressSVG(st,P){
   const sh=SK[st.dress.shape],c=st.dress.color,dk=shade(c,-.28),fill=`url(#${P}d)`,pat=st.dress.pattern!=='none'?`url(#${P}p)`:null;let o='';
-  sh.p.forEach(d=>{o+=`<path d="${d}" fill="${fill}" stroke="${dk}" stroke-width="2"/>`;if(pat)o+=`<path d="${d}" fill="${pat}"/>`;});
+  sh.p.forEach(d=>{o+=`<path d="${d}" fill="${fill}" stroke="${dk}" stroke-width="2"/>`;if(pat)o+=`<path d="${d}" fill="${pat}"/>`;o+=`<path d="${d}" fill="url(#${P}cy)"/>`;});
   if(sh.idol){for(let k=-3;k<=3;k++)o+=`<path d="M${200+k*9},454 L${200+k*19},604" stroke="${dk}" stroke-width="1.6" opacity=".4"/>`;}
   else{
     [-.6,-.2,.2,.6].forEach(k=>{o+=`<path d="M${200+k*30},458 Q${200+k*sh.hw*.6},${(458+sh.hy)/2} ${200+k*sh.hw*.95},${sh.hy-14}" stroke="${shade(c,.5)}" stroke-width="2.5" fill="none" opacity=".55"/>`;});
     const n=Math.round(sh.hw*2/16);for(let i=0;i<=n;i++){const x=200-sh.hw*.95+i*(sh.hw*1.9/n);o+=`<circle cx="${x.toFixed(1)}" cy="${sh.hy-7}" r="3.4" fill="#fff" opacity=".92"/>`;}
   }
   const bod='M160,328 Q178,314 200,332 Q222,314 240,328 L234,444 Q200,454 166,444 Z';
-  o+=`<path d="${bod}" fill="${fill}" stroke="${dk}" stroke-width="2"/>`;if(pat)o+=`<path d="${bod}" fill="${pat}"/>`;
+  o+=`<path d="${bod}" fill="${fill}" stroke="${dk}" stroke-width="2"/>`;if(pat)o+=`<path d="${bod}" fill="${pat}"/>`;o+=`<path d="${bod}" fill="url(#${P}cy)"/>`;
   o+=`<path d="M160,328 Q178,314 200,332 Q222,314 240,328" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`;
   o+=`<path d="M166,440 Q200,452 234,440 L234,452 Q200,464 166,452 Z" fill="${dk}"/>`;
   if(sh.idol){
@@ -506,7 +518,7 @@ function dressSVG(st,P){
 }
 function sleevesSVG(st,P){
   const c=st.dress.color,dk=shade(c,-.28);let o='';
-  if(SK[st.dress.shape].puff){o+=[160,240].map(x=>`<circle cx="${x}" cy="336" r="21" fill="url(#${P}d)" stroke="${dk}" stroke-width="2"/><path d="M${x-12},328 Q${x},320 ${x+10},328" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`).join('');
+  if(SK[st.dress.shape].puff){o+=[160,240].map(x=>`<circle cx="${x}" cy="336" r="21" fill="url(#${P}d)" stroke="${dk}" stroke-width="2"/><circle cx="${x}" cy="336" r="21" fill="url(#${P}sh)"/><path d="M${x-12},328 Q${x},320 ${x+10},328" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`).join('');
     o+=`<g transform="translate(200,450) scale(.62)">${ITEM.bow.svg}</g>`;}
   if(SK[st.dress.shape].idol){const J=shade(c,-.45),Jd=shade(c,-.65),sl='M144,330 Q160,320 176,334 L170,370 Q154,376 138,364 Z';
     o+=`<path d="${sl}" fill="${J}" stroke="${Jd}" stroke-width="2"/><path d="${mirror(sl)}" fill="${J}" stroke="${Jd}" stroke-width="2"/><path d="M140,362 Q154,372 170,368 M260,362 Q246,372 230,368" stroke="#ffd54a" stroke-width="2.5" fill="none"/>`;}
@@ -531,22 +543,26 @@ function wandSVG(st){
 }
 function backInner(st,P){
   const s=st.skin,sd=shade(s,-.13);let o=`<g${HT(st)}>${hairBack(st,P)}</g><g${BT(st)}>`;
-  {const lw=isChibi(st)?21:15;o+=`<rect x="${188.5-lw/2}" y="600" width="${lw}" height="258" rx="${lw/2}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><rect x="${211.5-lw/2}" y="600" width="${lw}" height="258" rx="${lw/2}" fill="${s}" stroke="${sd}" stroke-width="1.5"/>`;}
+  o+=`<ellipse cx="200" cy="870" rx="78" ry="15" fill="url(#${P}gr)"/>`;
+  {const lw=isChibi(st)?21:15;o+=[188.5,211.5].map(x=>`<rect x="${x-lw/2}" y="600" width="${lw}" height="258" rx="${lw/2}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><rect x="${x-lw/2}" y="600" width="${lw}" height="258" rx="${lw/2}" fill="url(#${P}cy)"/>`).join('');}
   const sc=st.shoes,scd=shade(sc,-.32);
   if(st.boots)o+=[188.5,211.5].map(x=>`<path d="M${x-10},770 L${x+10},770 L${x+11},852 Q${x+15},869 ${x},870 Q${x-15},869 ${x-11},852 Z" fill="${sc}" stroke="${scd}" stroke-width="2"/><rect x="${x-12}" y="764" width="24" height="11" rx="4" fill="${shade(sc,.35)}" stroke="${scd}" stroke-width="1.5"/><path d="${starD(x,805,5,2)}" fill="#ffd54a"/>`).join('');
   else o+=[186,214].map(x=>`<ellipse cx="${x}" cy="864" rx="18" ry="10" fill="${sc}" stroke="${scd}" stroke-width="2"/><path d="${heartD(x,857,4)}" fill="#fff" opacity=".9"/>`).join('');
-  o+=`<path d="M186,262 L186,322 Q200,330 214,322 L214,262Z" fill="${sd}"/>`;
-  o+=`<path d="M152,350 Q152,318 186,312 L214,312 Q248,318 248,350 L238,410 L162,410Z" fill="${s}"/>`;
+  o+=`<path d="M186,262 L186,322 Q200,330 214,322 L214,262Z" fill="${sd}"/><path d="M186,262 L186,322 Q200,330 214,322 L214,262Z" fill="url(#${P}cy)"/><ellipse cx="200" cy="${isChibi(st)?262:272}" rx="17" ry="12" fill="#6a2450" opacity=".2"/>`;
+  o+=`<path d="M152,350 Q152,318 186,312 L214,312 Q248,318 248,350 L238,410 L162,410Z" fill="${s}"/><path d="M152,350 Q152,318 186,312 L214,312 Q248,318 248,350 L238,410 L162,410Z" fill="url(#${P}cy)"/>`;
   o+=dressSVG(st,P);
   o+=wandSVG(st);
   const armL='M160,338 Q132,430 116,540',armR=mirror(armL);
   const aw=isChibi(st)?30:22;
   o+=`<path d="${armL}" stroke="${sd}" stroke-width="${aw+4}" fill="none" stroke-linecap="round"/><path d="${armL}" stroke="${s}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>`;
   o+=`<path d="${armR}" stroke="${sd}" stroke-width="${aw+4}" fill="none" stroke-linecap="round"/><path d="${armR}" stroke="${s}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>`;
-  o+=`<circle cx="115" cy="550" r="${aw/2+3}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><circle cx="285" cy="550" r="${aw/2+3}" fill="${s}" stroke="${sd}" stroke-width="1.5"/>`;
+  [armL,armR].forEach((a,i)=>{const dx=i?-1:1;o+=`<path d="${a}" transform="translate(${dx*aw*.28},0)" stroke="#6a2450" stroke-opacity=".13" stroke-width="${aw*.4}" fill="none" stroke-linecap="round"/><path d="${a}" transform="translate(${-dx*aw*.18},-2)" stroke="#fff" stroke-opacity=".35" stroke-width="${aw*.22}" fill="none" stroke-linecap="round"/>`;});
+  o+=[115,285].map(x=>`<circle cx="${x}" cy="550" r="${aw/2+3}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><circle cx="${x}" cy="550" r="${aw/2+3}" fill="url(#${P}sh)"/>`).join('');
   o+=sleevesSVG(st,P)+necklaceSVG(st)+`</g><g${HT(st)}>`;
   o+=`<ellipse cx="121" cy="206" rx="10" ry="15" fill="${s}" stroke="${sd}" stroke-width="1.5"/><ellipse cx="279" cy="206" rx="10" ry="15" fill="${s}" stroke="${sd}" stroke-width="1.5"/>`;
-  o+=`<path d="${FACE}" fill="${s}" stroke="${sd}" stroke-width="1.5"/>`;
+  o+=`<path d="${FACE}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><path d="${FACE}" fill="url(#${P}fs)"/>`;
+  {const side=['wavy','pony','braid'].includes(st.style);o+=`<g clip-path="url(#${P}fc)"><path d="${side?BANG_SIDE:BANG_S}" transform="translate(3,10)" fill="#6a2450" opacity=".14"/></g>`;}
+  o+=`<ellipse cx="200" cy="238" rx="7" ry="4" fill="#fff" opacity=".35"/><path d="M193,236 Q200,240 207,236" stroke="${shade(s,-.18)}" stroke-width="1.4" fill="none" opacity=".6"/>`;
   o+=`<circle cx="152" cy="238" r="22" fill="url(#${P}c)"/><circle cx="248" cy="238" r="22" fill="url(#${P}c)"/>`;
   o+=`<path d="${LIPS}" fill="#f09aa6"/>`;
   return o+'</g>';
@@ -570,6 +586,7 @@ function eyeSVG(cx,dir,st,P){
   `<ellipse cx="${cx}" cy="208" rx="14" ry="16" fill="none" stroke="${shade(st.eye,-.55)}" stroke-width="1.3"/>`+
   `<ellipse cx="${cx}" cy="216" rx="9" ry="5" fill="${shade(st.eye,.7)}" opacity=".55"/>`+
   `<ellipse cx="${cx}" cy="209" rx="7" ry="8.5" fill="#2a1830"/>`+
+  `<path d="M${cx-15},203 Q${cx},188 ${cx+15},203 Q${cx},196 ${cx-15},203Z" fill="#2a1830" opacity=".22"/>`+
   `<circle cx="${cx-6}" cy="200" r="5.6" fill="#fff"/><circle cx="${cx+6}" cy="216" r="2.8" fill="#fff"/>`+
   `<path d="${twinkleD(cx+5.5,202,3.2)}" fill="#fff"/>`+
   `<path d="M${cx-14},186 Q${cx},177 ${cx+14},186" stroke="${shade(st.skin,-.28)}" stroke-width="1.2" fill="none" opacity=".55"/>`+
@@ -634,7 +651,8 @@ function fairySVG(key){
    case 'snow':top=`<path d="${snowD(0,-50,17)}" stroke="${c2}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="${snowD(0,-50,17)}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;break;
   }
   const eye=x=>`<ellipse cx="${x}" cy="3" rx="9" ry="12" fill="#3a2440"/><ellipse cx="${x}" cy="9" rx="6.5" ry="5" fill="${c2}" opacity=".85"/><circle cx="${x-3}" cy="-2.5" r="3.8" fill="#fff"/><circle cx="${x+3.2}" cy="9" r="1.8" fill="#fff"/>`;
-  return `<svg viewBox="-80 -86 160 160" width="100%" height="100%"><defs><radialGradient id="${P}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${shade(c1,.3)}"/><stop offset="1" stop-color="${c1}"/></radialGradient></defs>
+  return `<svg viewBox="-80 -86 160 160" width="100%" height="100%"><defs><radialGradient id="${P}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${shade(c1,.3)}"/><stop offset=".85" stop-color="${c1}"/><stop offset="1" stop-color="${shade(c1,-.14)}"/></radialGradient></defs>
+  <ellipse cx="0" cy="66" rx="32" ry="5" fill="#6a2450" opacity=".13"/>
   <ellipse cx="-44" cy="-8" rx="27" ry="16" transform="rotate(-28 -44 -8)" fill="#fff" fill-opacity=".92" stroke="${c2}" stroke-width="2.5"/><ellipse cx="44" cy="-8" rx="27" ry="16" transform="rotate(28 44 -8)" fill="#fff" fill-opacity=".92" stroke="${c2}" stroke-width="2.5"/>
   <ellipse cx="-36" cy="12" rx="13" ry="8" transform="rotate(-18 -36 12)" fill="#fff" fill-opacity=".85" stroke="${c2}" stroke-width="2"/><ellipse cx="36" cy="12" rx="13" ry="8" transform="rotate(18 36 12)" fill="#fff" fill-opacity=".85" stroke="${c2}" stroke-width="2"/>
   ${top}
