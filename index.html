@@ -68,7 +68,7 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
 #guide.top #lulu{width:92px;height:92px}
 #guide.top #bubble{margin:16px 0 0 6px}
 .card{width:284px;height:262px;border-radius:40px;background:#fff;border:6px solid #ffd1e6;box-shadow:0 10px 0 #ffc0dc;position:relative;overflow:hidden;padding:0;transition:transform .2s}
-.card svg{position:absolute;left:0;top:0;width:100%;height:206px}
+
 .card .nm{position:absolute;bottom:0;left:0;width:100%;height:56px;line-height:56px;font-size:28px;font-weight:900;color:#fff;background:linear-gradient(#ff9ccf,#ff5fa2)}
 .card.pick{transform:scale(1.07) rotate(-2deg);border-color:#ff5fa2}
 
@@ -102,20 +102,22 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
 #bPrev{width:130px;font-size:40px}
 #bNext{flex:1;font-size:44px}
 
-/* 캐릭터 */
-#charWrap{position:absolute;left:0;top:0;width:400px;height:900px;transform-origin:0 0;transition:transform .7s cubic-bezier(.3,1.15,.4,1)}
-#charWrap.notrans{transition:none}
-#charSpin{position:absolute;left:0;top:0;width:400px;height:900px;transform-origin:200px 620px}
-.ly{position:absolute;left:0;top:0;width:400px;height:900px;overflow:visible}
-#lyMakeup{left:100px;top:100px;width:200px;height:220px}
-#lyFx,#lyHint{pointer-events:none}
-#lyBack,#lyFront{pointer-events:none}
-#lyDeco{pointer-events:none}
-#lyDeco.edit .deco{pointer-events:auto;cursor:grab}
-.hintp{fill:none;stroke:#fff;stroke-width:2.2;stroke-dasharray:4 4;animation:hint 1s linear infinite;filter:drop-shadow(0 0 2px #ff5fa2)}
-@keyframes hint{to{stroke-dashoffset:-16}}
-.spin{animation:twirl 1.5s ease-in-out 2}
-@keyframes twirl{0%{transform:scaleX(1) translateY(0)}20%{transform:scaleX(.12) translateY(-30px)}40%{transform:scaleX(-1) translateY(-44px)}60%{transform:scaleX(.12) translateY(-30px)}80%{transform:scaleX(1) translateY(-8px)}100%{transform:scaleX(1) translateY(0)}}
+/* 3D 인형 */
+#host3d{position:absolute;inset:0}
+.rotb{position:absolute;bottom:18px;width:84px;height:84px;border-radius:50%;border:5px solid #fff;background:linear-gradient(#c9a8ff,#9b6bff);color:#fff;font-size:46px;font-weight:900;box-shadow:0 6px 0 #7446d8;z-index:3;padding:0;line-height:1}
+.rotb:active{transform:translateY(4px);box-shadow:0 2px 0 #7446d8}
+#rotL{right:114px}#rotR{right:18px}
+#area.norot .rotb{display:none}
+#titleArch .h{position:absolute;inset:0}
+.card img{position:absolute;left:0;top:0;width:100%;height:206px;object-fit:cover}
+.card .ph{position:absolute;left:0;top:0;width:100%;height:206px;display:flex;align-items:center;justify-content:center;font-size:70px}
+.it img{width:92%;height:92%;object-fit:contain;pointer-events:none}
+.it.hasl img{height:76%;margin-bottom:16px}
+.it .em{font-size:56px;pointer-events:none}
+#ballStage{position:absolute;inset:0;z-index:5}
+#loading{position:absolute;inset:0;z-index:200;background:linear-gradient(160deg,#ffe3f1,#f1dcff);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ff4f9a;font-size:44px;font-weight:900}
+#loading div{font-size:120px;animation:pulse 1s ease-in-out infinite}
+#nogl{position:fixed;inset:0;z-index:1000;background:#ffe3f1;color:#c2367a;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center;font-family:inherit}
 
 /* 안내 요정 */
 #guide{position:absolute;left:30px;bottom:26px;display:flex;align-items:flex-end;z-index:40;pointer-events:none}
@@ -130,7 +132,7 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
 #scBall{top:0}
 #ballBg{position:absolute;left:0;top:0;width:1280px;height:800px}
 #ballBg svg,#frameBg svg{width:100%;height:100%;display:block}
-#ballChar{position:absolute;left:390px;top:96px;width:500px;height:690px}
+
 #confetti{position:absolute;left:0;top:0;width:1280px;height:800px;pointer-events:none;z-index:20}
 .fairy{position:absolute;width:140px;height:140px;animation:float 2.2s ease-in-out infinite}
 .fairy.cheer{animation:cheer .45s ease-in-out infinite}
@@ -180,7 +182,6 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait){#rotate{display:flex}}
 </style>
-</head>
 <body>
 <div id="viewport"><div id="stage">
 
@@ -195,7 +196,7 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
  </div>
 
  <section id="scTitle" class="screen on">
-  <div id="titleArch"></div>
+  <div id="titleArch"><div class="h"></div></div>
   <div id="titleLulu"></div>
   <div id="titleFriends"></div>
   <div id="titleText">
@@ -207,12 +208,11 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
  </section>
 
  <section id="scSelect" class="screen">
-  <div id="bodyToggle"><button id="bMovie" class="big">🌟 주인공</button><button id="bChibi" class="big purple">👶 아기 인형</button><button id="bTall" class="big purple">👸 공주님</button></div>
   <div id="cards"></div>
  </section>
 
  <section id="scSalon" class="screen">
-  <div id="area"></div>
+  <div id="area"><div id="host3d"></div><button id="rotL" class="rotb" aria-label="왼쪽으로 돌리기">⟲</button><button id="rotR" class="rotb" aria-label="오른쪽으로 돌리기">⟳</button></div>
   <div id="helper" class="fairy"></div><div id="helperName"></div>
   <div id="panel"><div id="tabs"></div><div id="items"></div></div>
   <div id="navbtns"><button id="bPrev" class="big purple">◀</button><button id="bNext" class="big">다음 ➜</button></div>
@@ -220,8 +220,7 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
 
  <section id="scBall" class="screen">
   <div id="ballBg"></div>
-  <div id="ballFairies"></div>
-  <div id="ballChar"></div>
+  <div id="ballStage"></div>
   <canvas id="confetti" width="1280" height="800"></canvas>
   <button id="bSpin" class="big purple">빙글빙글 💫</button>
   <button id="bToPhoto" class="big">사진 찍기 📸</button>
@@ -247,57 +246,26 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
  <div id="modal" class="hide"></div>
  <div id="cursor"></div>
  <div id="flash"></div>
-
- <div id="park" style="display:none"><div id="charWrap"><div id="charSpin">
-  <svg id="lyBack" class="ly" viewBox="0 0 400 900"></svg>
-  <canvas id="lyMakeup" class="ly" width="1000" height="1100"></canvas>
-  <svg id="lyFront" class="ly" viewBox="0 0 400 900"></svg>
-  <svg id="lyDeco" class="ly" viewBox="0 0 400 900"></svg>
-  <svg id="lyHint" class="ly" viewBox="0 0 400 900"></svg>
-  <canvas id="lyFx" class="ly" width="800" height="1800"></canvas>
- </div></div></div>
+ <div id="loading"><div>💖</div>헤어살롱 준비 중...</div>
 
 </div></div>
 <div id="rotate"><div class="r">📱</div>탭을 옆으로 눕혀 주세요!</div>
+<div id="nogl" class="hide">이 기기에서는 3D 화면을 열 수 없어요.<br>크롬을 최신으로 바꾼 뒤 다시 열어 주세요.</div>
 
-<script>
-'use strict';
+<script type="module">
+import {E,HAIR_HEX,STYLE_KEYS,DRESS_SHAPES,lashThumb,preloadStickers,patternCanvas,REGION,F} from './doll3d.js';
+import {ITEM,fairySVG,LULU,FAIRY,sceneSVG,SCENES,shade,heartD} from './art2d.js';
 /* ========== 기본 도구 ========== */
-const NS='http://www.w3.org/2000/svg';
 const $=s=>document.querySelector(s);
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
-let uid=0;const nid=()=>'u'+(uid++);
 let SC=1;
 const stage=$('#stage');
 function fit(){SC=Math.min(innerWidth/1280,innerHeight/800);stage.style.transform=`scale(${SC})`;}
 addEventListener('resize',fit);fit();
 function toStage(e){const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/SC,y:(e.clientY-r.top)/SC};}
 function inRect(e,r){return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
-
-function shade(hex,amt){
-  const c=hex.replace('#','');let r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);
-  if(amt<0){r*=1+amt;g*=1+amt;b*=1+amt}else{r+=(255-r)*amt;g+=(255-g)*amt;b+=(255-b)*amt}
-  return '#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
-}
-function rgba(hex,a){const c=hex.replace('#','');return `rgba(${parseInt(c.substr(0,2),16)},${parseInt(c.substr(2,2),16)},${parseInt(c.substr(4,2),16)},${a})`;}
-function mirror(d,W=400){return d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g,(m,x,y)=>(+(W-x).toFixed(1))+','+y);}
-function heartD(cx,cy,r){return `M${cx},${cy+r} C${cx-r*1.7},${cy-r*.15} ${cx-r*.95},${cy-r*1.45} ${cx},${cy-r*.55} C${cx+r*.95},${cy-r*1.45} ${cx+r*1.7},${cy-r*.15} ${cx},${cy+r} Z`;}
-function starD(cx,cy,R,r){let d='';for(let i=0;i<10;i++){const a=(-90+i*36)*Math.PI/180,q=i%2?r:R;d+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(1)+','+(cy+Math.sin(a)*q).toFixed(1)+' ';}return d+'Z';}
-function snowD(cx,cy,r){let d='';for(let i=0;i<6;i++){const a=i*Math.PI/3,ex=cx+Math.cos(a)*r,ey=cy+Math.sin(a)*r;d+=`M${cx},${cy} L${ex.toFixed(1)},${ey.toFixed(1)} `;
-  const bx=cx+Math.cos(a)*r*.6,by=cy+Math.sin(a)*r*.6;for(const s of [-1,1]){const b=a+s*.7;d+=`M${bx.toFixed(1)},${by.toFixed(1)} L${(bx+Math.cos(b)*r*.33).toFixed(1)},${(by+Math.sin(b)*r*.33).toFixed(1)} `;}}return d;}
-function twinkleD(cx,cy,s){return `M${cx},${cy-s} Q${cx},${cy} ${cx+s},${cy} Q${cx},${cy} ${cx},${cy+s} Q${cx},${cy} ${cx-s},${cy} Q${cx},${cy} ${cx},${cy-s}Z`;}
-/* 아기 인형 모양: 머리는 1.4배, 몸은 0.8배로 그려요 */
-/* 그림체: 아기 인형(chibi) / 공주님(tall) / 주인공(movie, 애니메이션 영화 주인공처럼 실제 비율) */
-const BODY={chibi:{hx:1.46,hy:1.34,hdy:60,bsx:.86,bsy:.7,bdy:36},tall:{hx:1,hy:1,hdy:0,bsx:1,bsy:1,bdy:0},movie:{hx:.76,hy:.76,hdy:4,bsx:1.1,bsy:1,bdy:0}};
-const isChibi=st=>st.body==='chibi',isMovie=st=>st.body==='movie',G=st=>BODY[st.body]||BODY.tall;
-const HT=st=>{const g=G(st);return st.body==='tall'||!BODY[st.body]?'':` transform="translate(200,${285+g.hdy}) scale(${g.hx},${g.hy}) translate(-200,-285)"`;};
-const BT=st=>{const g=G(st);return st.body==='tall'||!BODY[st.body]?'':` transform="translate(200,${285+g.bdy}) scale(${g.bsx},${g.bsy}) translate(-200,-285)"`;};
-function H2C(st,x,y){const g=G(st);return{x:200+(x-200)*g.hx,y:285+g.hdy+(y-285)*g.hy};}
-function B2C(st,x,y){const g=G(st);return{x:200+(x-200)*g.bsx,y:285+g.bdy+(y-285)*g.bsy};}
-function C2H(p){const g=G(S);return{x:200+(p.x-200)/g.hx,y:285+(p.y-285-g.hdy)/g.hy};}
-function scal(xr,xl,y,n,dep){let s='';const w=(xr-xl)/n;for(let i=0;i<n;i++){const a=xr-w*i,b=a-w;s+=` Q${(a-w/2).toFixed(1)},${y+dep} ${b.toFixed(1)},${y}`;}return s;}
 
 /* ========== 소리 ========== */
 let AC=null,master=null,noiseBuf=null,loopSrc=null;
@@ -371,470 +339,33 @@ function say(t){
 }
 let lastCheer=0;
 function cheer(){const h=document.getElementById('helper');if(h){h.classList.add('cheer');clearTimeout(cheer.t);cheer.t=setTimeout(()=>h.classList.remove('cheer'),900);}const n=Date.now();if(n-lastCheer<3500||Math.random()<.45)return;lastCheer=n;say(pick(['우와, 예쁘다!','잘 어울려요!','멋져요!','반짝반짝 공주님!','정말 예뻐요!']));}
+SFX.snip=()=>{noise(.04,5200,.3,0,'highpass');noise(.05,3600,.22,.05,'highpass');};
+SFX.spray=()=>{noise(.18,4200,.08,0,'bandpass',.8);};
 
 /* ========== 공주님 데이터 ========== */
-const HAIR={pink:'#ff9cc8',gold:'#ffd66b',sky:'#8fd6f7',lavender:'#bea0f2',brown:'#7a4a2e',black:'#3b2b38',mint:'#90e6c9',silver:'#e6e9fb',ice:'#d3eeff',platinum:'#f4ead0',darkbrown:'#3a2418',red:'#ff7474',rainbow:null};
 const HAIR_N={pink:'분홍',gold:'금발',sky:'하늘',lavender:'보라',brown:'갈색',black:'검정',mint:'민트',silver:'은색',ice:'얼음',platinum:'백금',darkbrown:'흑갈색',red:'빨강',rainbow:'무지개'};
+const N3=(x,y,z,r=1.13)=>{const l=Math.hypot(x,y,z);return [x/l*r,y/l*r,z/l*r];};
 const PRINCESSES=[
- {name:'눈꽃 여왕 세라',skin:'#fbe6df',hair:'platinum',eye:'#3f8fd8',style:'long',dress:{shape:'aline',color:'#a8dcfa',pattern:'snow'},shoes:'#e6f4ff',necklace:'gem',wand:'snow',lashes:'long',
-   deco:[{t:'tiara',x:200,y:106,r:0,s:1},{t:'snowflake',x:262,y:140,r:10,s:.55}]},
+ {name:'눈꽃 여왕 세라',skin:'#fbe6df',hair:'platinum',eye:'#3f8fd8',style:'braid',dress:{shape:'aline',color:'#a8dcfa',pattern:'snow'},shoes:'#e6f4ff',necklace:'gem',wand:'snow',lashes:'long',
+   deco:[{t:'tiara',p:[0,.66,.2],s:1},{t:'snowflake',p:N3(.7,.5,.45),r:10,s:.8}]},
  {name:'바다 탐험가 하나',skin:'#b5764f',hair:'darkbrown',eye:'#5a3420',style:'curly',dress:{shape:'aline',color:'#ff7a5c',pattern:'wave'},shoes:'#c48a5c',necklace:'shell',lashes:'basic',
-   deco:[{t:'flower',x:140,y:138,r:-10,s:.85}]},
+   deco:[{t:'flower',p:N3(-.72,.5,.42,1.28),r:-10,s:1.1}]},
  {name:'아이돌 지나',skin:'#f4d5c0',hair:'black',eye:'#6a3a2a',style:'long',dress:{shape:'idol',color:'#ff4f6e',pattern:'stars'},shoes:'#2a1a3a',boots:1,wand:'mic',lashes:'volume',
-   deco:[{t:'star',x:252,y:126,r:12,s:.6}]},
+   deco:[{t:'star',p:N3(.7,.55,.42),r:12,s:.9}]},
  {name:'아이돌 루나',skin:'#ffe3d0',hair:'lavender',eye:'#8a4fd8',style:'pony',dress:{shape:'idol',color:'#b48cff',pattern:'glitter'},shoes:'#6a4fc0',boots:1,wand:'mic',lashes:'sparkle',
-   deco:[{t:'star',x:140,y:128,r:-12,s:.7}]},
+   deco:[{t:'star',p:N3(-.7,.55,.42),r:-12,s:.9}]},
  {name:'아이돌 미미',skin:'#f3cfb6',hair:'mint',eye:'#ff5fa2',style:'buns',dress:{shape:'idol',color:'#ff9ccc',pattern:'hearts'},shoes:'#ffffff',boots:1,wand:'mic',lashes:'long',
-   deco:[{t:'heart',x:200,y:100,r:0,s:.55}]},
- {name:'딸기 공주',skin:'#ffe1d4',hair:'pink',eye:'#9a5ad8',style:'twin',dress:{shape:'ballgown',color:'#ff9ccc',pattern:'hearts'},shoes:'#ff7fb6'},
- {name:'하늘 공주',skin:'#f6d3bf',hair:'sky',eye:'#1fb1a3',style:'wavy',dress:{shape:'tiered',color:'#8ed2ff',pattern:'dots'},shoes:'#e6f4ff'},
- {name:'초코 공주',skin:'#9c6646',hair:'brown',eye:'#7a4520',style:'bun',dress:{shape:'puff',color:'#ffe27a',pattern:'glitter'},shoes:'#ffc94a'},
+   deco:[{t:'heart',p:N3(0,.9,.45),r:0,s:.8}]},
+ {name:'딸기 공주',skin:'#ffe1d4',hair:'pink',eye:'#9a5ad8',style:'twin',dress:{shape:'ballgown',color:'#ff9ccc',pattern:'hearts'},shoes:'#ff7fb6',deco:[{t:'bow',p:N3(0,.85,.5),s:1}]},
+ {name:'하늘 공주',skin:'#f6d3bf',hair:'sky',eye:'#1fb1a3',style:'wavy',dress:{shape:'tiered',color:'#8ed2ff',pattern:'dots'},shoes:'#e6f4ff',deco:[{t:'butterfly',p:N3(.72,.5,.42),s:1}]},
+ {name:'초코 공주',skin:'#9c6646',hair:'brown',eye:'#7a4520',style:'bun',dress:{shape:'puff',color:'#ffe27a',pattern:'glitter'},shoes:'#ffc94a',deco:[{t:'crown',p:[0,1.0,-.05],s:.75}]},
 ];
-let bodyStyle='movie';
 function freshState(i){const p=PRINCESSES[i];return{pi:i,name:p.name,skin:p.skin,hair:p.hair,eye:p.eye,style:p.style,lashes:p.lashes||'basic',
-  dress:{...p.dress},necklace:p.necklace||'none',wand:p.wand||'none',shoes:p.shoes,boots:!!p.boots,deco:(p.deco||[]).map(d=>({...d})),wet:0,body:bodyStyle};}
+  dress:{...p.dress},necklace:p.necklace||'none',wand:p.wand||'none',shoes:p.shoes,boots:!!p.boots,deco:(p.deco||[]).map(d=>({...d,p:[...d.p]})),stickers:[],wet:0};}
 let S=freshState(0);
-
-/* ========== 캐릭터 그리기 ========== */
-const FACE='M120,185 C120,120 160,104 200,104 C240,104 280,120 280,185 C280,240 246,284 200,284 C154,284 120,240 120,185 Z';
-const LIPS='M185,250 Q193,243 200,247 Q207,243 215,250 Q200,266 185,250 Z';
-const CHEEKS='M130,238 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 Z M226,238 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 Z';
-const LIDS='M150,206 Q150,176 170,174 Q190,176 190,206 Z M210,206 Q210,176 230,174 Q250,176 250,206 Z';
-
-const baseHair=st=>st.hair==='rainbow'?'#e29ac4':HAIR[st.hair];
-const hairLine=st=>shade(baseHair(st),-.32);
-const browColor=st=>st.hair==='silver'?'#9a9ab8':shade(baseHair(st),-.45);
-function hairStops(st){
-  let a=st.hair==='rainbow'?['#ff9ecf','#ffc27a','#fff08a','#a6f0c6','#9ad8ff','#c9a8ff']:[shade(HAIR[st.hair],.32),HAIR[st.hair],shade(HAIR[st.hair],-.16)];
-  if(st.wet>0)a=a.map(c=>shade(c,-.38*st.wet));return a;
-}
-function defsAll(st,P){
-  const h=hairStops(st),c=st.dress.color;
-  let s=`<linearGradient id="${P}h" x1="0" y1="0" x2="0" y2="1">${h.map((c,i)=>`<stop offset="${(i/(h.length-1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-  s+=`<linearGradient id="${P}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,.4)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.12)}"/></linearGradient>`;
-  s+=`<linearGradient id="${P}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(st.eye,-.45)}"/><stop offset="1" stop-color="${shade(st.eye,.45)}"/></linearGradient>`;
-  const DK='#6a2450';
-  s+=`<radialGradient id="${P}fs" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".2"/></radialGradient>`;
-  s+=`<radialGradient id="${P}hs" cx=".42" cy=".22" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".3"/></radialGradient>`;
-  s+=`<radialGradient id="${P}sh" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".25"/></radialGradient>`;
-  s+=`<linearGradient id="${P}cy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${DK}" stop-opacity=".26"/><stop offset=".22" stop-color="${DK}" stop-opacity="0"/><stop offset=".36" stop-color="#fff" stop-opacity=".34"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="${DK}" stop-opacity="0"/><stop offset="1" stop-color="${DK}" stop-opacity=".3"/></linearGradient>`;
-  s+=`<radialGradient id="${P}gr"><stop offset="0" stop-color="${DK}" stop-opacity=".28"/><stop offset="1" stop-color="${DK}" stop-opacity="0"/></radialGradient>`;
-  s+=`<clipPath id="${P}fc"><path d="${FACE}"/></clipPath>`;
-  s+=`<radialGradient id="${P}c"><stop offset="0" stop-color="#ff7f9c" stop-opacity=".45"/><stop offset="1" stop-color="#ff7f9c" stop-opacity="0"/></radialGradient>`;
-  const pc='#ffffff',pat={
-    stars:`<path d="${starD(12,12,7,3)}" fill="${pc}" opacity=".75"/>`,
-    hearts:`<path d="${heartD(12,12,5.5)}" fill="${pc}" opacity=".7"/>`,
-    dots:`<circle cx="6" cy="6" r="3.2" fill="${pc}" opacity=".7"/><circle cx="18" cy="18" r="3.2" fill="${pc}" opacity=".7"/>`,
-    wave:`<path d="M0,8 q6,-6 12,0 t12,0 M0,20 q6,-6 12,0 t12,0" stroke="${pc}" stroke-width="1.8" fill="none" opacity=".8"/>`,
-    snow:`<path d="${snowD(12,12,8)}" stroke="${pc}" stroke-width="1.5" fill="none" opacity=".85" stroke-linecap="round"/>`,
-    glitter:`<circle cx="4" cy="5" r="1.4" fill="#fff"/><circle cx="15" cy="9" r="1.1" fill="#fffbd0"/><circle cx="9" cy="17" r="1.5" fill="#fff"/><circle cx="20" cy="20" r="1.1" fill="#ffe1f4"/><path d="${starD(19,3,3,1)}" fill="#fff"/>`};
-  if(pat[st.dress.pattern])s+=`<pattern id="${P}p" width="24" height="24" patternUnits="userSpaceOnUse">${pat[st.dress.pattern]}</pattern>`;
-  return s;
-}
-const HB={
- long:'M108,200 C96,96 160,78 200,78 C240,78 304,96 292,200 C300,300 306,420 300,520 Q250,540 200,530 Q150,540 100,520 C94,420 100,300 108,200 Z',
- wavy:'M108,200 C96,96 160,78 200,78 C240,78 304,96 292,200 C312,250 290,300 310,350 C330,400 295,440 315,490 C330,530 305,560 290,570 Q245,585 200,572 Q155,585 110,570 C95,560 70,530 85,490 C105,440 70,400 90,350 C110,300 88,250 108,200 Z',
- bob:'M104,205 C94,98 160,80 200,80 C240,80 306,98 296,205 C302,250 298,292 286,314 Q244,302 200,306 Q156,302 114,314 C102,292 98,250 104,205 Z',
- curly:'M104,200 C88,92 158,72 200,72 C242,72 312,92 296,200 C326,250 300,300 330,350 C352,410 316,450 334,500 C344,540 312,566 292,578 Q246,592 200,580 Q154,592 108,578 C88,566 56,540 66,500 C84,450 48,410 70,350 C100,300 74,250 104,200 Z',
- cap:'M110,205 C98,100 160,80 200,80 C240,80 302,100 290,205 Q200,232 110,205 Z'
-};
-const TWIN_L='M128,168 C78,170 50,240 62,320 C72,390 48,430 66,480 C74,500 92,505 96,490 C108,450 92,410 102,360 C112,300 112,240 140,190 Z';
-const PONY='M262,120 C330,110 352,200 336,290 C324,360 350,400 332,460 C322,490 300,480 304,450 C312,400 290,360 300,300 C310,230 300,170 250,140 Z';
-const LOCK='M120,160 C106,210 104,262 116,318 C126,306 130,286 132,266 C134,228 136,196 142,174 Z';
-function bangsStraight(){
-  let d='M112,206 C100,114 152,84 200,84 C248,84 300,114 288,206 C284,182 279,164 271,152';
-  const roots=[271,248,224,200,176,152,129];
-  for(let i=0;i<roots.length-1;i++){
-    const r0=roots[i],r1=roots[i+1],tx=(r0+r1)/2,ty=i%2?158:162,ry=i===roots.length-2?152:140;
-    d+=` Q${r0-3},${ty-6} ${tx},${ty} Q${r1+4},${ty-8} ${r1},${ry}`;
-  }
-  return d+' C121,164 116,182 112,206 Z';
-}
-const BANG_S=bangsStraight();
-const BANG_SIDE='M112,206 C100,114 152,84 204,84 C252,84 300,114 288,206 C283,178 272,154 254,140 C236,158 200,166 162,164 C146,168 132,178 124,190 C118,196 114,200 112,206 Z';
-
-function vol(o,P){return o.replace(new RegExp('<(path|circle|ellipse)([^>]*?) fill="url\\(#'+P+'h\\)" stroke="[^"]*" stroke-width="[^"]*"([^>]*)/>','g'),(m,t,a,b)=>m+`<${t}${a} fill="url(#${P}hs)"${b}/>`);}
-function hairBack(st,P){return vol(hairBack0(st,P),P);}
-function hairBack0(st,P){
-  const hl=hairLine(st),f=`fill="url(#${P}h)" stroke="${hl}" stroke-width="2"`;
-  const str0=(d)=>`<path d="${d}" stroke="${hl}" stroke-width="2" fill="none" opacity=".35"/>`;
-  const str=(d)=>str0(d)+`<path d="${d}" transform="translate(9,0)" stroke="#fff" stroke-width="4" fill="none" opacity=".22" stroke-linecap="round"/>`;
-  switch(st.style){
-    case 'long':return `<path d="${HB.long}" ${f}/>`+str('M140,230 Q128,380 138,515')+str(mirror('M140,230 Q128,380 138,515'));
-    case 'wavy':return `<path d="${HB.wavy}" ${f}/>`+str('M136,240 C120,320 140,380 118,470 C110,510 130,540 140,560')+str(mirror('M136,240 C120,320 140,380 118,470 C110,510 130,540 140,560'));
-    case 'bob':return `<path d="${HB.bob}" ${f}/>`;
-    case 'curly':{let o=`<path d="${HB.curly}" ${f}/>`;
-      [[78,300],[62,380],[74,460],[86,540],[322,300],[338,380],[326,460],[314,540],[130,570],[200,584],[270,570],[96,240],[304,240]].forEach(([x,y],i)=>{o+=`<circle cx="${x}" cy="${y}" r="${20+(i%3)*4}" ${f}/>`;});
-      o+=[['M120,250 Q106,270 120,290 Q134,310 120,330 Q106,350 120,370'],['M150,300 Q138,320 150,340 Q162,360 150,380 Q138,400 150,420']].map(([d])=>str(d)+str(mirror(d))).join('');return o;}
-    case 'twin':return `<path d="${TWIN_L}" ${f}/><path d="${mirror(TWIN_L)}" ${f}/><path d="${HB.cap}" ${f}/>`+str('M96,230 Q80,330 84,460');
-    case 'pony':return `<path d="${PONY}" ${f}/><path d="${HB.cap}" ${f}/>`+str('M300,170 Q330,280 318,440');
-    case 'bun':return `<path d="${HB.cap}" ${f}/><circle cx="200" cy="80" r="44" ${f}/><path d="M176,72 Q196,48 224,70 Q216,100 188,92" fill="none" stroke="${hl}" stroke-width="2.5" opacity=".55"/>`;
-    case 'braid':return `<path d="${HB.cap}" ${f}/>`;
-    case 'buns':return [138,262].map(x=>`<circle cx="${x}" cy="98" r="33" ${f}/><path d="M${x-17},92 Q${x},73 ${x+17},94" fill="none" stroke="${hl}" stroke-width="2.5" opacity=".55"/><path d="M${x-14},84 Q${x-6},76 ${x+4},76" stroke="#fff" stroke-width="4" fill="none" opacity=".4" stroke-linecap="round"/>`).join('')+`<path d="${HB.cap}" ${f}/>`;
-  }
-  return '';
-}
-function hairFront(st,P){return vol(hairFront0(st,P),P);}
-function hairFront0(st,P){
-  const hl=hairLine(st),f=`fill="url(#${P}h)" stroke="${hl}" stroke-width="2"`;let o='';
-  if(['long','wavy','bob','curly'].includes(st.style))o+=`<path d="${LOCK}" ${f}/><path d="${mirror(LOCK)}" ${f}/>`;
-  if(st.style==='braid'){
-    o+=`<path d="M276,170 Q296,190 292,222 L270,224 Z" ${f}/>`;
-    for(let i=0;i<9;i++){const x=288-i*2.2,y=222+i*33,rot=i%2?24:-24;o+=`<ellipse cx="${(x+(i%2?5:-5)).toFixed(1)}" cy="${y}" rx="17" ry="22" transform="rotate(${rot} ${x} ${y})" ${f}/>`;}
-    o+=`<circle cx="270" cy="508" r="8" fill="#ff5fa2" stroke="#d63f84" stroke-width="2"/><path d="M262,512 Q256,540 262,556 Q270,540 270,516 Q272,540 282,556 Q284,536 278,512Z" ${f}/>`;
-  }
-  const side=['wavy','pony','braid'].includes(st.style);
-  o+=`<path d="${side?BANG_SIDE:BANG_S}" ${f}/>`;
-  if(side)o+=`<path d="M250,146 C230,160 196,166 166,164" stroke="${hl}" stroke-width="2" fill="none" opacity=".4"/>`;
-  if(st.style==='twin')o+=[130,270].map(x=>`<circle cx="${x}" cy="176" r="10" fill="#ff5fa2" stroke="#d63f84" stroke-width="2"/><circle cx="${x-3}" cy="172" r="3" fill="#fff" opacity=".8"/>`).join('');
-  if(st.style==='pony')o+=`<circle cx="262" cy="128" r="10" fill="#ff5fa2" stroke="#d63f84" stroke-width="2"/>`;
-  if(st.style==='buns')o+=[152,248].map(x=>`<circle cx="${x}" cy="122" r="7" fill="#ff5fa2" stroke="#d63f84" stroke-width="2"/><circle cx="${x-2}" cy="119" r="2.2" fill="#fff" opacity=".8"/>`).join('');
-  o+=`<path d="M136,128 Q146,112 160,106 M176,100 Q200,95 224,100 M240,106 Q254,112 264,128" stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linecap="round"/>`;
-  return o;
-}
-const SK={
- ballgown:{p:[`M168,442 Q200,452 232,442 C300,520 345,680 352,790${scal(352,48,790,8,20)} C55,680 100,520 168,442 Z`],hw:150,hy:792},
- aline:{p:['M168,442 Q200,452 232,442 L306,776 Q252,796 200,786 Q148,796 94,776 Z'],hw:105,hy:780},
- tutu:{p:['M168,442 Q200,452 232,442 C280,498 322,560 332,628 L304,614 L288,644 L262,622 L242,650 L220,626 L200,652 L180,626 L158,650 L138,622 L112,644 L96,614 L68,628 C78,560 120,498 168,442 Z'],hw:115,hy:632},
- tiered:{p:[`M104,598 Q200,624 296,598 C320,660 336,722 340,790${scal(340,60,790,7,18)} C64,722 80,660 104,598 Z`,`M168,442 Q200,452 232,442 C270,500 296,568 302,622${scal(302,98,622,6,16)} C104,568 130,500 168,442 Z`],hw:135,hy:790},
- puff:{p:['M168,442 Q200,452 232,442 C262,520 300,640 312,780 Q256,800 200,790 Q144,800 88,780 C100,640 138,520 168,442 Z'],hw:110,hy:784,puff:1},
- idol:{p:['M170,442 Q200,452 230,442 L270,600 Q200,614 130,600 Z'],hw:70,hy:602,idol:1}
-};
-const SK_N={ballgown:'볼가운',aline:'A라인',tutu:'튜튜',tiered:'2단 프릴',puff:'퍼프 소매',idol:'아이돌'};
-function dressSVG(st,P){
-  const sh=SK[st.dress.shape],c=st.dress.color,dk=shade(c,-.28),fill=`url(#${P}d)`,pat=st.dress.pattern!=='none'?`url(#${P}p)`:null;let o='';
-  sh.p.forEach(d=>{o+=`<path d="${d}" fill="${fill}" stroke="${dk}" stroke-width="2"/>`;if(pat)o+=`<path d="${d}" fill="${pat}"/>`;o+=`<path d="${d}" fill="url(#${P}cy)"/>`;});
-  if(sh.idol){for(let k=-3;k<=3;k++)o+=`<path d="M${200+k*9},454 L${200+k*19},604" stroke="${dk}" stroke-width="1.6" opacity=".4"/>`;}
-  else{
-    [-.6,-.2,.2,.6].forEach(k=>{o+=`<path d="M${200+k*30},458 Q${200+k*sh.hw*.6},${(458+sh.hy)/2} ${200+k*sh.hw*.95},${sh.hy-14}" stroke="${shade(c,.5)}" stroke-width="2.5" fill="none" opacity=".55"/>`;});
-    const n=Math.round(sh.hw*2/16);for(let i=0;i<=n;i++){const x=200-sh.hw*.95+i*(sh.hw*1.9/n);o+=`<circle cx="${x.toFixed(1)}" cy="${sh.hy-7}" r="3.4" fill="#fff" opacity=".92"/>`;}
-  }
-  const bod='M160,328 Q178,314 200,332 Q222,314 240,328 L234,444 Q200,454 166,444 Z';
-  o+=`<path d="${bod}" fill="${fill}" stroke="${dk}" stroke-width="2"/>`;if(pat)o+=`<path d="${bod}" fill="${pat}"/>`;o+=`<path d="${bod}" fill="url(#${P}cy)"/>`;
-  o+=`<path d="M160,328 Q178,314 200,332 Q222,314 240,328" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`;
-  o+=`<path d="M166,440 Q200,452 234,440 L234,452 Q200,464 166,452 Z" fill="${dk}"/>`;
-  if(sh.idol){
-    const J=shade(c,-.45),Jd=shade(c,-.65),jl='M170,326 Q150,330 147,348 L145,428 Q158,436 173,432 L179,350 Q177,334 170,326 Z';
-    o+=`<path d="${jl}" fill="${J}" stroke="${Jd}" stroke-width="2"/><path d="${mirror(jl)}" fill="${J}" stroke="${Jd}" stroke-width="2"/>`;
-    o+=`<path d="M170,326 Q177,334 179,350 L173,432 M230,326 Q223,334 221,350 L227,432" stroke="#ffd54a" stroke-width="2.5" fill="none"/>`;
-    o+=`<rect x="164" y="436" width="72" height="14" rx="4" fill="#2a1a3a"/><path d="${starD(200,443,9,4)}" fill="#ffd54a"/>`;
-    o+=`<path d="${starD(158,354,5,2)}" fill="#fff"/><path d="${starD(242,354,5,2)}" fill="#fff"/>`;
-  }else{
-    o+=[178,189,211,222].map(x=>`<circle cx="${x}" cy="447" r="2.3" fill="#fff" opacity=".9"/>`).join('');
-    if(!sh.puff)o+=`<g transform="translate(200,448) scale(.42)">${ITEM.bow.svg}</g>`;
-  }
-  return o;
-}
-function sleevesSVG(st,P){
-  const c=st.dress.color,dk=shade(c,-.28);let o='';
-  if(SK[st.dress.shape].puff){o+=[160,240].map(x=>`<circle cx="${x}" cy="336" r="21" fill="url(#${P}d)" stroke="${dk}" stroke-width="2"/><circle cx="${x}" cy="336" r="21" fill="url(#${P}sh)"/><path d="M${x-12},328 Q${x},320 ${x+10},328" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`).join('');
-    o+=`<g transform="translate(200,450) scale(.62)">${ITEM.bow.svg}</g>`;}
-  if(SK[st.dress.shape].idol){const J=shade(c,-.45),Jd=shade(c,-.65),sl='M144,330 Q160,320 176,334 L170,370 Q154,376 138,364 Z';
-    o+=`<path d="${sl}" fill="${J}" stroke="${Jd}" stroke-width="2"/><path d="${mirror(sl)}" fill="${J}" stroke="${Jd}" stroke-width="2"/><path d="M140,362 Q154,372 170,368 M260,362 Q246,372 230,368" stroke="#ffd54a" stroke-width="2.5" fill="none"/>`;}
-  return o;
-}
-function necklaceSVG(st){
-  if(st.necklace==='none')return '';let o='';
-  for(let i=0;i<=10;i++){const t=i/10,x=(1-t)*(1-t)*183+2*t*(1-t)*200+t*t*217,y=(1-t)*(1-t)*313+2*t*(1-t)*337+t*t*313;
-    o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.9" fill="${st.necklace==='gold'?'#ffd54a':'#fffaf5'}" stroke="${st.necklace==='gold'?'#d9a400':'#d8c8d0'}" stroke-width=".8"/>`;}
-  if(st.necklace==='heart')o+=`<path d="${heartD(200,333,7)}" fill="#ff4f8b" stroke="#c42a66" stroke-width="1.2"/>`;
-  if(st.necklace==='shell')o+=`<path d="M192,330 Q200,318 208,330 Q200,342 192,330Z" fill="#ffe6d6" stroke="#e0a080" stroke-width="1.2"/><path d="M200,322 L200,338 M196,324 L197,337 M204,324 L203,337" stroke="#e0a080" stroke-width=".8"/>`;
-  if(st.necklace==='gem')o+=`<g transform="translate(200,336) scale(.5)">${ITEM.gem.svg}</g>`;
-  return o;
-}
-function wandSVG(st){
-  if(st.wand==='none')return '';
-  if(st.wand==='mic')return `<line x1="285" y1="552" x2="306" y2="490" stroke="#b8b8cc" stroke-width="7" stroke-linecap="round"/><ellipse cx="307" cy="488" rx="10" ry="4.5" fill="#ff5fa2"/><circle cx="311" cy="472" r="15" fill="#eceef8" stroke="#9a9ab0" stroke-width="2"/><path d="M298,468 L324,468 M297,476 L325,476 M305,458 L305,486 M314,457 L314,487" stroke="#b0b0c8" stroke-width="1.2"/><circle cx="305" cy="465" r="3.2" fill="#fff"/><path d="${starD(336,452,5,2)}" fill="#fff"/>`;
-  if(st.wand==='snow')return `<line x1="285" y1="552" x2="322" y2="458" stroke="#9fd8ff" stroke-width="5.5" stroke-linecap="round"/><path d="${snowD(325,446,20)}" stroke="#5fb0ea" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${snowD(325,446,20)}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="${starD(350,428,6,2)}" fill="#fff"/>`;
-  const top={star:`<path d="${starD(325,446,21,9)}" fill="#ffe066" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/>`,
-    heart:`<path d="${heartD(325,448,16)}" fill="#ff6fae" stroke="#d6336c" stroke-width="2.5"/>`,
-    moon:`<path d="M330,426 A21,21 0 1,0 336,468 A16,16 0 1,1 330,426Z" fill="#c9b8ff" stroke="#8f6fff" stroke-width="2.5"/>`}[st.wand];
-  return `<line x1="285" y1="552" x2="322" y2="458" stroke="#e8b830" stroke-width="5.5" stroke-linecap="round"/>`+top+`<path d="${starD(350,428,6,2)}" fill="#fff"/><path d="${starD(304,430,4,1.5)}" fill="#fff"/>`;
-}
-function backInner(st,P){
-  const s=st.skin,sd=shade(s,-.13);let o=`<g${HT(st)}>${hairBack(st,P)}</g><g${BT(st)}>`;
-  o+=`<ellipse cx="200" cy="870" rx="78" ry="15" fill="url(#${P}gr)"/>`;
-  {const lw=isChibi(st)?21:15;o+=[188.5,211.5].map(x=>`<rect x="${x-lw/2}" y="600" width="${lw}" height="258" rx="${lw/2}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><rect x="${x-lw/2}" y="600" width="${lw}" height="258" rx="${lw/2}" fill="url(#${P}cy)"/>`).join('');}
-  const sc=st.shoes,scd=shade(sc,-.32);
-  if(st.boots)o+=[188.5,211.5].map(x=>`<path d="M${x-10},770 L${x+10},770 L${x+11},852 Q${x+15},869 ${x},870 Q${x-15},869 ${x-11},852 Z" fill="${sc}" stroke="${scd}" stroke-width="2"/><rect x="${x-12}" y="764" width="24" height="11" rx="4" fill="${shade(sc,.35)}" stroke="${scd}" stroke-width="1.5"/><path d="${starD(x,805,5,2)}" fill="#ffd54a"/>`).join('');
-  else o+=[186,214].map(x=>`<ellipse cx="${x}" cy="864" rx="18" ry="10" fill="${sc}" stroke="${scd}" stroke-width="2"/><path d="${heartD(x,857,4)}" fill="#fff" opacity=".9"/>`).join('');
-  o+=`<path d="M186,262 L186,322 Q200,330 214,322 L214,262Z" fill="${sd}"/><path d="M186,262 L186,322 Q200,330 214,322 L214,262Z" fill="url(#${P}cy)"/><ellipse cx="200" cy="${isChibi(st)?262:272}" rx="17" ry="12" fill="#6a2450" opacity=".2"/>`;
-  o+=`<path d="M152,350 Q152,318 186,312 L214,312 Q248,318 248,350 L238,410 L162,410Z" fill="${s}"/><path d="M152,350 Q152,318 186,312 L214,312 Q248,318 248,350 L238,410 L162,410Z" fill="url(#${P}cy)"/>`;
-  o+=dressSVG(st,P);
-  o+=wandSVG(st);
-  const armL='M160,338 Q132,430 116,540',armR=mirror(armL);
-  const aw=isChibi(st)?30:22;
-  o+=`<path d="${armL}" stroke="${sd}" stroke-width="${aw+4}" fill="none" stroke-linecap="round"/><path d="${armL}" stroke="${s}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>`;
-  o+=`<path d="${armR}" stroke="${sd}" stroke-width="${aw+4}" fill="none" stroke-linecap="round"/><path d="${armR}" stroke="${s}" stroke-width="${aw}" fill="none" stroke-linecap="round"/>`;
-  [armL,armR].forEach((a,i)=>{const dx=i?-1:1;o+=`<path d="${a}" transform="translate(${dx*aw*.28},0)" stroke="#6a2450" stroke-opacity=".13" stroke-width="${aw*.4}" fill="none" stroke-linecap="round"/><path d="${a}" transform="translate(${-dx*aw*.18},-2)" stroke="#fff" stroke-opacity=".35" stroke-width="${aw*.22}" fill="none" stroke-linecap="round"/>`;});
-  o+=[115,285].map(x=>`<circle cx="${x}" cy="550" r="${aw/2+3}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><circle cx="${x}" cy="550" r="${aw/2+3}" fill="url(#${P}sh)"/>`).join('');
-  o+=sleevesSVG(st,P)+necklaceSVG(st)+`</g><g${HT(st)}>`;
-  o+=`<ellipse cx="121" cy="206" rx="10" ry="15" fill="${s}" stroke="${sd}" stroke-width="1.5"/><ellipse cx="279" cy="206" rx="10" ry="15" fill="${s}" stroke="${sd}" stroke-width="1.5"/>`;
-  o+=`<path d="${FACE}" fill="${s}" stroke="${sd}" stroke-width="1.5"/><path d="${FACE}" fill="url(#${P}fs)"/>`;
-  {const side=['wavy','pony','braid'].includes(st.style);o+=`<g clip-path="url(#${P}fc)"><path d="${side?BANG_SIDE:BANG_S}" transform="translate(3,10)" fill="#6a2450" opacity=".14"/></g>`;}
-  o+=`<ellipse cx="200" cy="238" rx="7" ry="4" fill="#fff" opacity=".35"/><path d="M193,236 Q200,240 207,236" stroke="${shade(s,-.18)}" stroke-width="1.4" fill="none" opacity=".6"/>`;
-  o+=`<circle cx="152" cy="238" r="22" fill="url(#${P}c)"/><circle cx="248" cy="238" r="22" fill="url(#${P}c)"/>`;
-  o+=`<path d="${LIPS}" fill="#f09aa6"/>`;
-  return o+'</g>';
-}
-function lashSVG(cx,dir,type){
-  const n={basic:1,long:3,volume:5,sparkle:3}[type]||1,len={basic:6,long:11,volume:10,sparkle:11}[type]||6;let o='';
-  for(let i=0;i<n;i++){
-    const t=n===1?.03:i/(n-1)*.42;
-    let px=(1-t)*(1-t)*(cx-19)+2*t*(1-t)*cx+t*t*(cx+19),py=(1-t)*(1-t)*202+2*t*(1-t)*178+t*t*201;
-    if(dir>0)px=2*cx-px;
-    const ang=(195+(n===1?0:i/(n-1))*55)*Math.PI/180;let dx=Math.cos(ang)*len,dy=Math.sin(ang)*len;if(dir>0)dx=-dx;
-    o+=`<path d="M${px.toFixed(1)},${py.toFixed(1)} Q${(px+dx*.35).toFixed(1)},${(py+dy*.9).toFixed(1)} ${(px+dx).toFixed(1)},${(py+dy).toFixed(1)}" stroke="#2a1830" stroke-width="${type==='volume'?2.8:2.1}" fill="none" stroke-linecap="round"/>`;
-  }
-  if(type==='sparkle')o+=`<path d="${starD(cx+dir*29,188,5,2)}" fill="#ffd54a" stroke="#e0a800" stroke-width=".6"/>`;
-  return o;
-}
-function eyeSVG(cx,dir,st,P){
-  const lw=st.lashes==='volume'?4.8:3.8;
-  return `<ellipse cx="${cx}" cy="206" rx="17" ry="18" fill="#fff"/>`+
-  `<ellipse cx="${cx}" cy="208" rx="14" ry="16" fill="url(#${P}e)"/>`+
-  `<ellipse cx="${cx}" cy="208" rx="14" ry="16" fill="none" stroke="${shade(st.eye,-.55)}" stroke-width="1.3"/>`+
-  `<ellipse cx="${cx}" cy="216" rx="9" ry="5" fill="${shade(st.eye,.7)}" opacity=".55"/>`+
-  `<ellipse cx="${cx}" cy="209" rx="7" ry="8.5" fill="#2a1830"/>`+
-  `<path d="M${cx-15},203 Q${cx},188 ${cx+15},203 Q${cx},196 ${cx-15},203Z" fill="#2a1830" opacity=".22"/>`+
-  `<circle cx="${cx-6}" cy="200" r="5.6" fill="#fff"/><circle cx="${cx+6}" cy="216" r="2.8" fill="#fff"/>`+
-  `<path d="${twinkleD(cx+5.5,202,3.2)}" fill="#fff"/>`+
-  `<path d="M${cx-14},186 Q${cx},177 ${cx+14},186" stroke="${shade(st.skin,-.28)}" stroke-width="1.2" fill="none" opacity=".55"/>`+
-  `<path d="M${cx-19},202 Q${cx},178 ${cx+19},201" stroke="#3a2430" stroke-width="${lw}" fill="none" stroke-linecap="round"/>`+
-  `<path d="M${cx-11},224.5 Q${cx},228 ${cx+11},224.5" stroke="#c98a9c" stroke-width="1.3" fill="none" opacity=".7" stroke-linecap="round"/>`+lashSVG(cx,dir,st.lashes);
-}
-/* 주인공 그림체: 아몬드 눈, 쌍꺼풀, 코, 입술 선 */
-function movieEye(cx,mir,st,P){
-  const up=`M${cx-17},205 C${cx-11},193 ${cx+7},190 ${cx+15},204`,eye=up+` C${cx+6},212 ${cx-8},213 ${cx-17},205 Z`,id=`${P}m${cx}`,sk=st.skin;
-  let o=`<clipPath id="${id}"><path d="${eye}"/></clipPath><path d="${eye}" fill="#fff"/>`+
-  `<g clip-path="url(#${id})"><circle cx="${cx-1}" cy="204" r="8.8" fill="url(#${P}e)"/><circle cx="${cx-1}" cy="204" r="8.8" fill="none" stroke="${shade(st.eye,-.55)}" stroke-width="1.1"/>`+
-  `<circle cx="${cx-1}" cy="204.5" r="4.1" fill="#24121e"/><path d="${eye}" fill="none" stroke="#2a1830" stroke-width="5" opacity=".18" transform="translate(0,2.2)"/></g>`+
-  `<circle cx="${cx-4}" cy="200.5" r="2.6" fill="#fff"/><circle cx="${cx+2.5}" cy="207.5" r="1.2" fill="#fff" opacity=".9"/>`+
-  `<path d="M${cx-14},196.5 C${cx-8},186 ${cx+6},185 ${cx+13},194" stroke="${shade(sk,-.32)}" stroke-width="1.2" fill="none" opacity=".6"/>`+
-  `<path d="${up} M${cx-17},205 Q${cx-21},201.5 ${cx-23},198.5" stroke="#2a1830" stroke-width="${st.lashes==='volume'?3.8:3}" fill="none" stroke-linecap="round"/>`+
-  `<path d="M${cx+15},204 C${cx+6},212 ${cx-8},213 ${cx-17},205" stroke="#8a5a6a" stroke-width="1" fill="none" opacity=".55"/>`;
-  const n={basic:2,long:4,volume:6,sparkle:4}[st.lashes]||2,len={basic:4,long:8,volume:7,sparkle:8}[st.lashes]||4;
-  for(let i=0;i<n;i++){const t=i/(Math.max(1,n-1))*.42,x=(1-t)**3*(cx-17)+3*(1-t)**2*t*(cx-11)+3*(1-t)*t*t*(cx+7)+t**3*(cx+15),y=(1-t)**3*205+3*(1-t)**2*t*193+3*(1-t)*t*t*190+t**3*204;
-    o+=`<path d="M${x.toFixed(1)},${y.toFixed(1)} q${(-len*.55).toFixed(1)},${(-len*.35).toFixed(1)} ${(-len*.75).toFixed(1)},${(-len).toFixed(1)}" stroke="#2a1830" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;}
-  if(st.lashes==='sparkle')o+=`<path d="${starD(cx-25,194,4.5,1.8)}" fill="#ffe066"/>`;
-  const bc=browColor(st);
-  o+=`<path d="M${cx-20},187 Q${cx-6},176 ${cx+14},181 Q${cx-3},180 ${cx-19},190 Z" fill="${bc}"/>`;
-  return mir?`<g transform="translate(${2*cx},0) scale(-1,1)">${o.replace(new RegExp(id,'g'),id+'r')}</g>`:o;
-}
-function frontMovie(st,P){
-  let o=movieEye(170,false,st,P)+movieEye(230,true,st,P);
-  o+=`<path d="M198.5,212 Q196.5,226 193.5,232" stroke="${shade(st.skin,-.25)}" stroke-width="1.5" fill="none" opacity=".5" stroke-linecap="round"/>`;
-  o+=`<path d="M192.5,235 Q196,239.5 200,238 Q204,239.5 207.5,235" stroke="${shade(st.skin,-.33)}" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="201" cy="232" rx="2.4" ry="1.6" fill="#fff" opacity=".45"/>`;
-  o+=`<path d="M186,250 Q193,253 200,251.5 Q207,253 214,250" stroke="#a8405a" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M196,244.5 Q200,246.5 204,244.5" stroke="#fff" stroke-width="1.2" fill="none" opacity=".35"/><ellipse cx="203" cy="256" rx="4" ry="1.3" fill="#fff" opacity=".5"/>`;
-  return `<g${HT(st)}>`+o+hairFront(st,P)+'</g>';
-}
-function frontInner(st,P){
-  if(isMovie(st))return frontMovie(st,P);
-  const bc=browColor(st);
-  let o=`<path d="M155,172 Q168,163 184,169" stroke="${bc}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M216,169 Q232,163 245,172" stroke="${bc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-  o+=eyeSVG(170,-1,st,P)+eyeSVG(230,1,st,P);
-  o+=`<path d="M197,229 Q200,233 204,230" stroke="${shade(st.skin,-.3)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  o+=`<path d="M141,234 l-3.5,6 M148,234 l-3.5,6 M155,234 l-3.5,6 M245,234 l-3.5,6 M252,234 l-3.5,6 M259,234 l-3.5,6" stroke="#ff7f9c" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>`;
-  o+=`<path d="M189,251 Q200,255.5 211,251" stroke="#c4506c" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="204" cy="257" rx="3" ry="1.2" fill="#fff" opacity=".55"/>`;
-  return `<g${HT(st)}>`+o+hairFront(st,P)+'</g>';
-}
-
-/* 장식 (핀·스티커) */
-const petals=[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*11).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*11).toFixed(1)}" r="10" fill="#ffb8d8" stroke="#ff7fb6" stroke-width="1.5"/>`).join('');
-const ITEM={
- bow:{n:'리본',svg:`<path d="M0,0 C-10,-18 -34,-22 -33,-3 C-32,15 -12,12 0,0Z" fill="#ff5fa2" stroke="#d63f84" stroke-width="2"/><path d="M0,0 C10,-18 34,-22 33,-3 C32,15 12,12 0,0Z" fill="#ff5fa2" stroke="#d63f84" stroke-width="2"/><path d="M-4,4 L-14,26 L-6,23 L-2,28Z M4,4 L14,26 L6,23 L2,28Z" fill="#ff5fa2" stroke="#d63f84" stroke-width="1.5"/><circle r="7" fill="#ff7fb6" stroke="#d63f84" stroke-width="2"/><path d="M-25,-8 Q-19,-14 -11,-9" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`},
- flower:{n:'꽃핀',svg:petals+`<circle r="7" fill="#ffe066" stroke="#f0b400" stroke-width="1.5"/>`},
- heart:{n:'하트핀',svg:`<path d="${heartD(0,0,17)}" fill="#ff4f8b" stroke="#d6336c" stroke-width="2"/><ellipse cx="-8" cy="-8" rx="4.5" ry="2.6" fill="#fff" opacity=".75" transform="rotate(-35 -8 -8)"/>`},
- star:{n:'별핀',svg:`<path d="${starD(0,0,21,9)}" fill="#ffe066" stroke="#e8a800" stroke-width="2" stroke-linejoin="round"/><circle cx="-5" cy="-5" r="2.5" fill="#fff" opacity=".8"/>`},
- butterfly:{n:'나비핀',svg:`<ellipse cx="-13" cy="-8" rx="14" ry="11" transform="rotate(-25 -13 -8)" fill="#c9a8ff" stroke="#9b6bff" stroke-width="2"/><ellipse cx="13" cy="-8" rx="14" ry="11" transform="rotate(25 13 -8)" fill="#c9a8ff" stroke="#9b6bff" stroke-width="2"/><ellipse cx="-10" cy="9" rx="9" ry="7" transform="rotate(25 -10 9)" fill="#ffb8e0" stroke="#e07ab8" stroke-width="2"/><ellipse cx="10" cy="9" rx="9" ry="7" transform="rotate(-25 10 9)" fill="#ffb8e0" stroke="#e07ab8" stroke-width="2"/><ellipse rx="3.2" ry="14" fill="#6a3fb8"/><path d="M-1,-13 Q-5,-22 -9,-24 M1,-13 Q5,-22 9,-24" stroke="#6a3fb8" stroke-width="1.8" fill="none"/><circle cx="-14" cy="-9" r="3" fill="#fff" opacity=".8"/><circle cx="14" cy="-9" r="3" fill="#fff" opacity=".8"/>`},
- crown:{n:'왕관',svg:`<path d="M-34,16 L-38,-16 L-19,0 L0,-28 L19,0 L38,-16 L34,16Z" fill="#ffd54a" stroke="#d9a400" stroke-width="2.5" stroke-linejoin="round"/><rect x="-34" y="10" width="68" height="9" rx="3" fill="#ffc21a" stroke="#d9a400" stroke-width="1.5"/><circle cx="0" cy="2" r="6" fill="#ff4f8b"/><circle cx="-20" cy="7" r="4" fill="#5ec8ff"/><circle cx="20" cy="7" r="4" fill="#7ee0a0"/><circle cx="0" cy="-28" r="4.5" fill="#fff6a0" stroke="#d9a400"/><circle cx="-38" cy="-16" r="4" fill="#fff6a0" stroke="#d9a400"/><circle cx="38" cy="-16" r="4" fill="#fff6a0" stroke="#d9a400"/>`},
- tiara:{n:'티아라',svg:`<path d="M-46,14 Q0,-6 46,14 L42,20 Q0,4 -42,20Z" fill="#eef1ff" stroke="#9aa6d8" stroke-width="2"/><path d="M-36,10 L-27,-9 L-18,4 L-10,2 L0,-26 L10,2 L18,4 L27,-9 L36,10 Q0,-3 -36,10Z" fill="#e3e8ff" stroke="#9aa6d8" stroke-width="2" stroke-linejoin="round"/><path d="${heartD(0,-6,6)}" fill="#ff6fae"/><circle cx="-26" cy="-3" r="3.5" fill="#8fd6ff"/><circle cx="26" cy="-3" r="3.5" fill="#8fd6ff"/>`},
- gem:{n:'보석',svg:`<path d="M0,-17 L15,-4 L0,19 L-15,-4Z" fill="#7fd8ff" stroke="#3aa8e0" stroke-width="2" stroke-linejoin="round"/><path d="M-15,-4 L15,-4 M0,-17 L-6,-4 L0,19 L6,-4Z" stroke="#fff" stroke-width="1.3" fill="none" opacity=".8"/>`},
- moon:{n:'달',svg:`<path d="M4,-18 A18,18 0 1,0 12,14 A14,14 0 1,1 4,-18Z" fill="#ffe066" stroke="#e0a800" stroke-width="2"/>`},
- snowflake:{n:'눈꽃핀',svg:`<path d="${snowD(0,0,21)}" stroke="#5fb0ea" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="${snowD(0,0,21)}" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle r="4.5" fill="#bfe6ff" stroke="#5fb0ea" stroke-width="1.5"/>`},
- note:{n:'음표',svg:`<ellipse cx="-7" cy="12" rx="10" ry="7" transform="rotate(-20 -7 12)" fill="#9b6bff" stroke="#6a3fb8" stroke-width="1.5"/><path d="M2,10 L2,-20 Q16,-14 14,0" stroke="#9b6bff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="-10" cy="9" r="2.5" fill="#fff" opacity=".7"/>`}
-};
 const HAIR_ITEMS=['bow','flower','heart','star','butterfly','snowflake','crown','tiara','gem'];
 const STICKERS=['heart','star','flower','gem','butterfly','moon','note','snowflake'];
-function decoInner(st){
-  return `<g${HT(st)}>`+st.deco.map((d,i)=>`<g class="deco" data-i="${i}" transform="translate(${d.x.toFixed(1)},${d.y.toFixed(1)}) rotate(${d.r}) scale(${d.s})"><circle r="40" fill="#fff" fill-opacity="0"/>${ITEM[d.t].svg}</g>`).join('')+'</g>';
-}
-function fullSVG(st,vb){const P=nid();return `<svg xmlns="${NS}" viewBox="${vb||'0 0 400 900'}" preserveAspectRatio="xMidYMid meet"><defs>${defsAll(st,P)}</defs>${backInner(st,P)}${frontInner(st,P)}${decoInner(st)}</svg>`;}
-
-/* 요정 친구들 (이 게임을 위해 새로 만든 캐릭터) */
-const FAIRY={
- lulu:{n:'루루',c1:'#ffc4e1',c2:'#ff6fae',top:'heart',em:'heart'},
- byeoli:{n:'별이',c1:'#fff1a6',c2:'#f0b000',top:'star',em:'star'},
- dali:{n:'달이',c1:'#cfe8ff',c2:'#5fa8f5',top:'ears',em:'moon'},
- bangul:{n:'방울이',c1:'#c9f5e7',c2:'#2fc29a',top:'bubble',em:'drop'},
- ribbon:{n:'리본이',c1:'#e8d9ff',c2:'#9b6bff',top:'bow',em:'heart'},
- bomi:{n:'봄이',c1:'#ffdcc8',c2:'#ff8a5c',top:'flower',em:'twinkle'},
- snow:{n:'눈송이',c1:'#ffffff',c2:'#78c0ee',top:'snow',em:'snow'}
-};
-function fairySVG(key){
-  const f=FAIRY[key],c1=f.c1,c2=f.c2,P=nid();
-  const em={heart:`<path d="${heartD(0,-19,6)}" fill="#ff4f8b"/>`,star:`<path d="${starD(0,-20,8,3.5)}" fill="#ffb000"/>`,
-    moon:`<path d="M3,-29 A9,9 0 1,0 3,-11 A7,7 0 1,1 3,-29Z" fill="#ffc400"/>`,drop:`<path d="M0,-30 Q9,-17 0,-11 Q-9,-17 0,-30Z" fill="#4fc0ff"/>`,
-    twinkle:`<path d="${twinkleD(0,-20,9)}" fill="#ffb000"/>`,snow:`<path d="${snowD(0,-20,8)}" stroke="#5fb0ea" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}[f.em];
-  let top='';
-  switch(f.top){
-   case 'heart':top=`<path d="M-14,-34 Q-22,-50 -27,-58 M14,-34 Q22,-50 27,-58" stroke="${c2}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="${heartD(-27,-61,7)}" fill="${c2}"/><path d="${heartD(27,-61,7)}" fill="${c2}"/>`;break;
-   case 'star':top=`<path d="M-12,-35 Q-18,-50 -22,-58 M12,-35 Q18,-50 22,-58" stroke="${c2}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="${starD(-22,-61,10,4.5)}" fill="#ffd000" stroke="${c2}" stroke-width="1.5"/><path d="${starD(22,-61,10,4.5)}" fill="#ffd000" stroke="${c2}" stroke-width="1.5"/>`;break;
-   case 'ears':top=`<ellipse cx="-17" cy="-50" rx="10" ry="23" transform="rotate(-14 -17 -50)" fill="${c1}" stroke="${c2}" stroke-width="3"/><ellipse cx="17" cy="-50" rx="10" ry="23" transform="rotate(14 17 -50)" fill="${c1}" stroke="${c2}" stroke-width="3"/><ellipse cx="-17" cy="-49" rx="5" ry="15" transform="rotate(-14 -17 -49)" fill="#ffc1d9"/><ellipse cx="17" cy="-49" rx="5" ry="15" transform="rotate(14 17 -49)" fill="#ffc1d9"/>`;break;
-   case 'bubble':top=[[-18,-46,11],[6,-57,14],[25,-42,8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e6fbff" fill-opacity=".8" stroke="${c2}" stroke-width="2"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.25}" fill="#fff"/>`).join('');break;
-   case 'bow':top=`<g transform="translate(0,-44) scale(.9)">${ITEM.bow.svg.replace(/#ff5fa2/g,'#b48cff').replace(/#d63f84/g,'#7a4fd8').replace(/#ff7fb6/g,'#c9a8ff')}</g>`;break;
-   case 'flower':top=`<path d="M-10,-38 Q-15,-52 -9,-60" stroke="${c2}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="-9" cy="-62" r="4.5" fill="${c2}"/><g transform="translate(20,-38) scale(.95)">${petals}<circle r="7" fill="#ffe066" stroke="#f0b400" stroke-width="1.5"/></g>`;break;
-   case 'snow':top=`<path d="${snowD(0,-50,17)}" stroke="${c2}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="${snowD(0,-50,17)}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;break;
-  }
-  const eye=x=>`<ellipse cx="${x}" cy="3" rx="9" ry="12" fill="#3a2440"/><ellipse cx="${x}" cy="9" rx="6.5" ry="5" fill="${c2}" opacity=".85"/><circle cx="${x-3}" cy="-2.5" r="3.8" fill="#fff"/><circle cx="${x+3.2}" cy="9" r="1.8" fill="#fff"/>`;
-  return `<svg viewBox="-80 -86 160 160" width="100%" height="100%"><defs><radialGradient id="${P}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${shade(c1,.3)}"/><stop offset=".85" stop-color="${c1}"/><stop offset="1" stop-color="${shade(c1,-.14)}"/></radialGradient></defs>
-  <ellipse cx="0" cy="66" rx="32" ry="5" fill="#6a2450" opacity=".13"/>
-  <ellipse cx="-44" cy="-8" rx="27" ry="16" transform="rotate(-28 -44 -8)" fill="#fff" fill-opacity=".92" stroke="${c2}" stroke-width="2.5"/><ellipse cx="44" cy="-8" rx="27" ry="16" transform="rotate(28 44 -8)" fill="#fff" fill-opacity=".92" stroke="${c2}" stroke-width="2.5"/>
-  <ellipse cx="-36" cy="12" rx="13" ry="8" transform="rotate(-18 -36 12)" fill="#fff" fill-opacity=".85" stroke="${c2}" stroke-width="2"/><ellipse cx="36" cy="12" rx="13" ry="8" transform="rotate(18 36 12)" fill="#fff" fill-opacity=".85" stroke="${c2}" stroke-width="2"/>
-  ${top}
-  <ellipse cx="-15" cy="42" rx="11" ry="7" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><ellipse cx="15" cy="42" rx="11" ry="7" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>
-  <ellipse cx="0" cy="2" rx="45" ry="41" fill="url(#${P})" stroke="${c2}" stroke-width="3"/>
-  <ellipse cx="0" cy="25" rx="22" ry="12" fill="#fff" opacity=".45"/>
-  <ellipse cx="-41" cy="18" rx="7" ry="10" transform="rotate(30 -41 18)" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><ellipse cx="41" cy="18" rx="7" ry="10" transform="rotate(-30 41 18)" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>
-  ${em}${eye(-16)}${eye(16)}
-  <ellipse cx="-29" cy="15" rx="7.5" ry="4.5" fill="#ff8fb0" opacity=".75"/><ellipse cx="29" cy="15" rx="7.5" ry="4.5" fill="#ff8fb0" opacity=".75"/>
-  <path d="M-7,15 Q-3.5,20 0,15.5 Q3.5,20 7,15" stroke="#3a2440" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`;
-}
-const LULU=()=>fairySVG('lulu');
-
-/* ========== 배경 그림 ========== */
-function sceneSVG(id,sized){
-  const P=nid();let o='';let seed=7;const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
-  const sz=sized?' width="1280" height="720"':'';
-  if(id==='ball'){
-    o+=`<defs><linearGradient id="${P}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98cf5"/><stop offset="1" stop-color="#ffc8e6"/></linearGradient><radialGradient id="${P}s" cx=".5" cy=".2" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="720" fill="url(#${P}w)"/>`;
-    for(const x of [300,500,780,980])o+=`<path d="M${x-62},470 L${x-62},250 Q${x-62},160 ${x},160 Q${x+62},160 ${x+62},250 L${x+62},470Z" fill="#e3ebff" fill-opacity=".55" stroke="#fff" stroke-width="7"/><path d="M${x},164 L${x},470 M${x-62},320 L${x+62},320" stroke="#fff" stroke-width="4" opacity=".8"/>`;
-    o+=`<rect y="500" width="1280" height="220" fill="#ffd3ea"/>`;
-    for(let x=-640;x<=1920;x+=160)o+=`<path d="M${640+(x-640)*.3},500 L${x},720" stroke="#f3a9cf" stroke-width="3"/>`;
-    for(const y of [530,575,640])o+=`<path d="M0,${y} L1280,${y}" stroke="#f3a9cf" stroke-width="3"/>`;
-    o+=`<path d="M560,0 L720,0 L980,660 L300,660Z" fill="url(#${P}s)"/><ellipse cx="640" cy="640" rx="330" ry="60" fill="#fff" opacity=".45"/>`;
-    o+=`<line x1="640" y1="0" x2="640" y2="60" stroke="#e0b030" stroke-width="5"/><path d="M566,70 Q640,134 714,70 Z" fill="#ffd54a" stroke="#d9a400" stroke-width="3"/>`+[580,610,640,670,700].map(x=>`<rect x="${x-4}" y="48" width="8" height="22" fill="#fffaf0"/><ellipse cx="${x}" cy="42" rx="4" ry="7" fill="#ffb000"/>`).join('')+[592,616,640,664,688].map((x,i)=>`<circle cx="${x}" cy="${98+(i%2)*14}" r="5.5" fill="#e8f6ff" stroke="#fff" stroke-width="2"/>`).join('');
-    const cl='M0,0 L240,0 Q180,210 210,430 Q140,580 70,720 L0,720Z',fl='M60,0 Q40,300 30,720 M130,0 Q110,300 60,720 M190,0 Q150,250 150,500';
-    o+=`<path d="${cl}" fill="#ff6fae"/><path d="${fl}" stroke="#e0528f" stroke-width="5" fill="none"/><path d="${mirror(cl,1280)}" fill="#ff6fae"/><path d="${mirror(fl,1280)}" stroke="#e0528f" stroke-width="5" fill="none"/>`;
-    o+=`<path d="M0,0 L1280,0 L1280,44${scal(1280,0,44,10,44)} Z" fill="#ff8cc0" stroke="#ffd54a" stroke-width="5"/>`;
-    for(let i=0;i<14;i++)o+=`<path d="${starD(r()*1280,140+r()*330,4+r()*7,1.6+r()*2)}" fill="#fff" opacity="${.5+r()*.5}"/>`;
-  }else if(id==='garden'){
-    o+=`<defs><linearGradient id="${P}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdcff"/><stop offset="1" stop-color="#eafaff"/></linearGradient></defs><rect width="1280" height="720" fill="url(#${P}w)"/>`;
-    ['#ff8fa3','#ffc27a','#fff08a','#a6f0c6','#9ad8ff','#c9a8ff'].forEach((c,i)=>{o+=`<path d="M200,520 A440,400 0 0,1 1080,520" stroke="${c}" stroke-width="22" fill="none" transform="translate(0,${i*22})" opacity=".85"/>`;});
-    o+=`<circle cx="1140" cy="110" r="60" fill="#fff07a"/>`;
-    for(const [x,y,s] of [[180,120,1],[520,80,.8],[900,150,1.1]])o+=`<g transform="translate(${x},${y}) scale(${s})" fill="#fff"><circle r="34"/><circle cx="36" cy="8" r="28"/><circle cx="-36" cy="10" r="26"/><circle cx="10" cy="20" r="30"/></g>`;
-    o+=`<path d="M0,520 Q320,440 640,520 Q960,600 1280,500 L1280,720 L0,720Z" fill="#9be39b"/><path d="M0,600 Q400,540 760,610 Q1040,660 1280,600 L1280,720 L0,720Z" fill="#7fd47f"/>`;
-    for(let i=0;i<40;i++){const x=r()*1280,y=560+r()*150,c=pick(['#ff8fc0','#fff07a','#c9a8ff','#ff9a76','#ffffff']),s=.6+r()*.7;o+=`<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${s.toFixed(2)})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*8).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*8).toFixed(1)}" r="7" fill="${c}"/>`).join('')}<circle r="5" fill="#ffb000"/></g>`;}
-    o+=`<g transform="translate(300,330) scale(1.3)">${ITEM.butterfly.svg}</g><g transform="translate(980,300) scale(1.1) rotate(15)">${ITEM.butterfly.svg}</g>`;
-  }else if(id==='night'){
-    o+=`<defs><linearGradient id="${P}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25246a"/><stop offset="1" stop-color="#8a64d6"/></linearGradient></defs><rect width="1280" height="720" fill="url(#${P}w)"/>`;
-    for(let i=0;i<70;i++)o+=`<path d="${starD(r()*1280,r()*460,2+r()*6,1+r()*2)}" fill="${pick(['#fff','#fff6a0','#ffd1f0'])}" opacity="${.5+r()*.5}"/>`;
-    o+=`<path d="M1080,60 A70,70 0 1,0 1150,190 A56,56 0 1,1 1080,60Z" fill="#fff3a6"/>`;
-    o+=`<g fill="#d9b8ff" opacity=".9"><rect x="470" y="330" width="340" height="260"/><rect x="430" y="260" width="70" height="330"/><rect x="780" y="260" width="70" height="330"/><rect x="595" y="220" width="90" height="370"/><path d="M420,262 L465,170 L510,262Z M770,262 L815,170 L860,262Z M585,222 L640,110 L695,222Z"/></g>`;
-    o+=`<g fill="#fff6a0">${[[455,320],[815,320],[625,280],[540,420],[720,420]].map(([x,y])=>`<path d="M${x},${y+30} L${x},${y+8} Q${x+12},${y-8} ${x+24},${y+8} L${x+24},${y+30}Z"/>`).join('')}</g><path d="M600,590 L600,520 Q640,480 680,520 L680,590Z" fill="#b48ae8"/>`;
-    o+=`<path d="M0,600 Q320,540 640,590 Q960,640 1280,560 L1280,720 L0,720Z" fill="#5a3fa0"/>`;
-  }else if(id==='concert'){
-    const cols=['#ff5fd2','#7a5cff','#5fd8ff','#3a2a7a','#3a2a7a','#3a2a7a','#3a2a7a'],glow=['#ff5fd2','#5fd8ff','#ffd54a','#b48cff','#7dffb0'];
-    o+=`<defs><linearGradient id="${P}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160c38"/><stop offset="1" stop-color="#4a1f7a"/></linearGradient></defs><rect width="1280" height="720" fill="url(#${P}w)"/>`;
-    for(let y=40;y<480;y+=36)for(let x=30;x<1270;x+=36)o+=`<circle cx="${x}" cy="${y}" r="5" fill="${cols[(r()*cols.length)|0]}" opacity=".5"/>`;
-    o+=`<path d="${starD(640,210,150,62)}" fill="none" stroke="#ff5fd2" stroke-width="16" opacity=".35"/><path d="${starD(640,210,150,62)}" fill="none" stroke="#ffd54a" stroke-width="8"/><path d="${starD(640,210,150,62)}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
-    [[140,'#ff5fd2'],[640,'#5fd8ff'],[1140,'#ffd54a']].forEach(([x,c])=>{const bx=640+(x-640)*.45;o+=`<path d="M${x-22},0 L${x+22},0 L${bx+200},640 L${bx-200},640Z" fill="${c}" opacity=".17"/>`;});
-    o+=`<rect y="500" width="1280" height="220" fill="#24104a"/><path d="M0,500 L1280,500" stroke="#ff5fd2" stroke-width="8"/><path d="M0,514 L1280,514" stroke="#5fd8ff" stroke-width="3" opacity=".8"/><ellipse cx="640" cy="640" rx="330" ry="58" fill="#fff" opacity=".16"/>`;
-    for(let i=0;i<27;i++){const x=10+i*48+r()*10,y=706+r()*14,c=glow[(r()*glow.length)|0];o+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="26" fill="#110828"/><line x1="${(x+14).toFixed(0)}" y1="${(y-10).toFixed(0)}" x2="${(x+24).toFixed(0)}" y2="${(y-58).toFixed(0)}" stroke="#ddd" stroke-width="4"/><circle cx="${(x+25).toFixed(0)}" cy="${(y-64).toFixed(0)}" r="15" fill="${c}" opacity=".3"/><circle cx="${(x+25).toFixed(0)}" cy="${(y-64).toFixed(0)}" r="8" fill="${c}"/>`;}
-    for(let i=0;i<18;i++)o+=`<path d="${twinkleD(r()*1280,r()*480,5+r()*8)}" fill="#fff" opacity="${.5+r()*.5}"/>`;
-  }else{
-    o+=`<defs><linearGradient id="${P}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1e8"/><stop offset="1" stop-color="#ffeef7"/></linearGradient></defs><rect width="1280" height="720" fill="url(#${P}w)"/>`;
-    for(let i=0;i<26;i++){const x=r()*1280,y=r()*720,s=20+r()*60;o+=`<path d="${heartD(x,y,s)}" fill="${pick(['#ff9ccf','#ffb8dc','#ff7fb6','#ffc4e1'])}" opacity="${.35+r()*.4}"/>`;}
-    for(let i=0;i<20;i++)o+=`<path d="${starD(r()*1280,r()*720,5+r()*8,2+r()*2)}" fill="#fff"/>`;
-    o+=`<path d="M0,40 Q160,110 320,40 Q480,110 640,40 Q800,110 960,40 Q1120,110 1280,40" stroke="#ff5fa2" stroke-width="6" fill="none"/>`+[160,480,800,1120].map(x=>`<g transform="translate(${x},76)">${ITEM.bow.svg}</g>`).join('');
-  }
-  return `<svg xmlns="${NS}" viewBox="0 0 1280 720"${sz} preserveAspectRatio="xMidYMid slice">${o}</svg>`;
-}
-const SCENES=[{id:'ball',n:'무도회장'},{id:'concert',n:'콘서트'},{id:'garden',n:'꽃밭'},{id:'night',n:'별밤 성'},{id:'hearts',n:'하트 나라'}];
-
-/* ========== 캐릭터 레이어 ========== */
-const charWrap=$('#charWrap'),charSpin=$('#charSpin');
-const lyBack=$('#lyBack'),lyFront=$('#lyFront'),lyDeco=$('#lyDeco'),lyHint=$('#lyHint'),lyMakeup=$('#lyMakeup'),lyFx=$('#lyFx');
-const mctx=lyMakeup.getContext('2d'),fctx=lyFx.getContext('2d');
-function renderChar(){
-  lyBack.innerHTML=`<defs>${defsAll(S,'mB')}</defs>`+backInner(S,'mB');
-  lyFront.innerHTML=`<defs>${defsAll(S,'mF')}</defs>`+frontInner(S,'mF');
-  lyMakeup.style.transformOrigin='100px 185px';{const g=G(S);lyMakeup.style.transform=S.body==='tall'?'':`translate(0px,${g.hdy}px) scale(${g.hx},${g.hy})`;}
-  renderDeco();
-}
-function focusFor(step){
-  const f=FOCUS[step];if(S.body==='tall')return f;
-  if(isMovie(S)&&!['shampoo','hair','makeup'].includes(step))return f;
-  const box=(x0,y0,x1,y1)=>{const a=H2C(S,x0,y0),b=H2C(S,x1,y1);return [a.x,a.y,b.x-a.x,b.y-a.y];};
-  if(step==='makeup')return box(f[0],f[1],f[0]+f[2],f[1]+f[3]);
-  if(step==='shampoo'||step==='hair')return box(40,50,360,380);
-  return [0,10,400,750];
-}
-function renderDeco(){lyDeco.innerHTML=decoInner(S);}
-let lastWetR=0;
-function setWet(w){S.wet=w;if(Math.abs(w-lastWetR)>=.06||w===0||w===1){lastWetR=w;renderChar();}}
-function toChar(e){const r=lyFx.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*400,y:(e.clientY-r.top)/r.height*900};}
-let camHost=null;
-function mount(host,focus,anim=true){
-  if(camHost!==host){charWrap.classList.add('notrans');host.appendChild(charWrap);camHost=host;anim=false;}
-  const [x,y,w,h]=focus,W=host.clientWidth,H=host.clientHeight,s=Math.min(W/w,H/h);
-  const tx=W/2-s*(x+w/2),ty=H/2-s*(y+h/2);
-  if(!anim)charWrap.classList.add('notrans');
-  charWrap.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
-  if(!anim){void charWrap.offsetWidth;charWrap.classList.remove('notrans');}
-}
-const FOCUS={shampoo:[30,40,340,540],hair:[20,40,360,560],makeup:[105,112,190,196],dress:[0,56,400,840],stage:[0,40,400,860],photo:[10,40,380,850]};
-
-/* 화장 칠하기 */
-const MK=5,MX=100,MY=100;
-const REG={lip:new Path2D(LIPS),blush:new Path2D(CHEEKS),shadow:new Path2D(LIDS),glitter:new Path2D(FACE),erase:new Path2D(FACE)};
-const HINT={lip:LIPS,blush:CHEEKS,shadow:LIDS,glitter:FACE,erase:FACE};
-function clearMakeup(){mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,lyMakeup.width,lyMakeup.height);}
-function sparkShape(c,x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-s*2);c.quadraticCurveTo(x,y,x+s*2,y);c.quadraticCurveTo(x,y,x,y+s*2);c.quadraticCurveTo(x,y,x-s*2,y);c.quadraticCurveTo(x,y,x,y-s*2);c.fill();}
-function dab(x,y){
-  const t=tool;if(!REG[t.kind])return;
-  mctx.setTransform(MK,0,0,MK,-MX*MK,-MY*MK);mctx.save();mctx.clip(REG[t.kind]);
-  if(t.kind==='lip'){mctx.globalAlpha=.5;mctx.fillStyle=t.color;mctx.beginPath();mctx.arc(x,y,4.3,0,7);mctx.fill();
-    if(t.shine&&Math.random()<.5){mctx.globalAlpha=.9;sparkShape(mctx,x+rand(-5,5),y+rand(-4,4),.7,'#fff');}}
-  else if(t.kind==='blush'){const g=mctx.createRadialGradient(x,y,0,x,y,13);g.addColorStop(0,rgba(t.color,.13));g.addColorStop(1,rgba(t.color,0));mctx.fillStyle=g;mctx.beginPath();mctx.arc(x,y,13,0,7);mctx.fill();}
-  else if(t.kind==='shadow'){const g=mctx.createRadialGradient(x,y,0,x,y,8);g.addColorStop(0,rgba(t.color,.3));g.addColorStop(1,rgba(t.color,0));mctx.fillStyle=g;mctx.beginPath();mctx.arc(x,y,8,0,7);mctx.fill();}
-  else if(t.kind==='glitter'){for(let k=0;k<2;k++){const a=Math.random()*6.28,rr=Math.random()*9;mctx.globalAlpha=.95;sparkShape(mctx,x+Math.cos(a)*rr,y+Math.sin(a)*rr,.6+Math.random()*1.5,pick(t.colors));}}
-  else if(t.kind==='erase'){mctx.globalCompositeOperation='destination-out';mctx.fillStyle='#000';mctx.beginPath();mctx.arc(x,y,9,0,7);mctx.fill();}
-  mctx.restore();
-}
-let paintCount=0,lastPraise=0,lastTick=0;
-function paintLine(a,b){
-  const step=tool.kind==='glitter'?5:1.5,d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/step));
-  for(let i=1;i<=n;i++)dab(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n);
-  paintCount++;const now=Date.now();
-  if(now-lastTick>260){lastTick=now;tone(tool.kind==='glitter'?rand(1800,2600):rand(900,1200),.06,'sine',.04);}
-  if(paintCount>140&&now-lastPraise>9000){paintCount=0;lastPraise=now;SFX.sparkle();say(pick(['우와, 너무 예뻐요!','반짝반짝 공주님!','멋진 솜씨예요!','공주님이 정말 좋아해요!']));}
-}
-function showHint(kind){
-  const d=HINT[kind];if(!d)return;lyHint.innerHTML=`<g${HT(S)}><path class="hintp" d="${d}"/></g>`;clearTimeout(showHint.t);showHint.t=setTimeout(()=>lyHint.innerHTML='',2600);
-}
-
-/* 효과 (거품·물방울·반짝이) */
-let bubbles=[],parts=[];
-function sparkBurst(x,y,n=12,spread=40){for(let i=0;i<n;i++)parts.push({t:'spark',x:x+rand(-spread,spread),y:y+rand(-spread,spread),vx:rand(-.6,.6),vy:rand(-1.4,-.2),life:rand(30,55),max:55,s:rand(2,4.5),c:pick(['#fff','#fff6a0','#ffc4e1','#c9e8ff'])});}
-function fxLoop(){
-  requestAnimationFrame(fxLoop);
-  if(!bubbles.length&&!parts.length&&!fxLoop.dirty)return;
-  fctx.setTransform(2,0,0,2,0,0);fctx.clearRect(0,0,400,900);fxLoop.dirty=bubbles.length>0||parts.length>0;
-  const tm=performance.now()/600;
-  for(const b of bubbles){const x=b.x+Math.sin(tm+b.ph)*1.2,y=b.y+Math.cos(tm*1.3+b.ph)*1;
-    const g=fctx.createRadialGradient(x-b.r*.3,y-b.r*.3,b.r*.1,x,y,b.r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.7,'rgba(255,235,248,.75)');g.addColorStop(1,'rgba(220,200,255,.85)');
-    fctx.fillStyle=g;fctx.beginPath();fctx.arc(x,y,b.r,0,7);fctx.fill();fctx.strokeStyle='rgba(255,255,255,.9)';fctx.lineWidth=1;fctx.stroke();
-    fctx.fillStyle='#fff';fctx.beginPath();fctx.arc(x-b.r*.35,y-b.r*.35,b.r*.18,0,7);fctx.fill();}
-  parts=parts.filter(p=>--p.life>0);if(parts.length>450)parts.splice(0,parts.length-450);
-  for(const p of parts){p.x+=p.vx;p.y+=p.vy;
-    if(p.t==='drop'){p.vy+=.35;fctx.fillStyle='rgba(120,200,255,.85)';fctx.beginPath();fctx.ellipse(p.x,p.y,2.2,3.4,0,0,7);fctx.fill();}
-    else if(p.t==='wind'){fctx.strokeStyle=`rgba(255,255,255,${p.life/20})`;fctx.lineWidth=2.2;fctx.lineCap='round';fctx.beginPath();fctx.moveTo(p.x,p.y);fctx.quadraticCurveTo(p.x-8,p.y-5,p.x-16,p.y);fctx.stroke();}
-    else{fctx.globalAlpha=Math.min(1,p.life/20);sparkShape(fctx,p.x,p.y,p.s*(p.life/p.max)+.5,p.c);fctx.globalAlpha=1;}}
-}
-requestAnimationFrame(fxLoop);
-function clearFx(){bubbles=[];parts=[];fxLoop.dirty=true;}
+const FAIRY_K={shampoo:'bangul',hair:'ribbon',makeup:'bomi',dress:'byeoli'};
 
 /* ========== 화면 이동 ========== */
 const STEPS=[{id:'select',ic:'👸'},{id:'shampoo',ic:'🫧'},{id:'hair',ic:'💇‍♀️'},{id:'makeup',ic:'💄'},{id:'dress',ic:'👗'},{id:'stage',ic:'✨'},{id:'photo',ic:'📸'}];
@@ -842,28 +373,31 @@ let cur='title',tab=null,tool={kind:'none'};
 const stepsEl=$('#steps');
 STEPS.forEach(s=>{const b=el('button','st',s.ic);b.dataset.id=s.id;b.onclick=()=>{SFX.tap();go(s.id);};stepsEl.appendChild(b);});
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+function useMain(){if(E.doll&&E.doll.st===S)return;E.setDoll(S);}
+const area=$('#area'),host3d=$('#host3d');
 function go(step){
-  cur=step;loopStop();$('#modal').classList.add('hide');charSpin.classList.remove('spin');
+  cur=step;loopStop();$('#modal').classList.add('hide');
   $('#topbar').classList.toggle('hide',step==='title');
   $('#steps').style.visibility=step==='album'?'hidden':'visible';
   stepsEl.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',b.dataset.id===step));
   $('#guide').classList.toggle('hide',step==='title'||step==='album');
   $('#guide').classList.toggle('low',step==='stage'||step==='photo');
   $('#guide').classList.toggle('top',step==='select');
-  $('#bNext').classList.remove('pulse');lyHint.innerHTML='';
-  if(step!=='shampoo'&&S.wet>0){S.wet=0;lastWetR=0;renderChar();}
-  if(step!=='shampoo')bubbles=[];fxLoop.dirty=true;
-  if(step==='title'||step==='select'||step==='album'){$('#park').appendChild(charWrap);camHost=null;}
+  $('#bNext').classList.remove('pulse');
+  if(E.doll){E.wind(null,null,false);if(step!=='shampoo'&&S.wet>0){S.wet=0;if(E.doll.st===S)E.doll.hair.setWet(0);}if(step!=='shampoo'&&E.doll.st===S)E.doll.clearFoam();if(E.doll.hint){E.doll.hint=null;E.doll.faceDirty=true;}}
+  E.fairies(false);E.spots(false);
   if(step==='title'){showScreen('scTitle');buildTitle();return;}
   if(step==='select'){showScreen('scSelect');buildCards();say('오늘의 손님 공주님을 골라 줘!');return;}
   if(step==='album'){showScreen('scAlbum');buildAlbum();return;}
+  useMain();
   if(step==='stage'){enterBall();return;}
   if(step==='photo'){enterPhoto();return;}
   showScreen('scSalon');
-  mount($('#area'),focusFor(step));
-  $('#lyDeco').classList.toggle('edit',step==='hair');
+  E.mount(host3d);E.view({shampoo:'head',hair:'head',makeup:'face',dress:'dress'}[step]);
+  if(step==='makeup')E.faceFront();
+  area.classList.toggle('norot',step==='makeup');
   buildTabs(step);
-  {const hk={shampoo:'bangul',hair:'ribbon',makeup:'bomi',dress:'byeoli'}[step];if($('#helper').dataset.k!==hk){$('#helper').dataset.k=hk;$('#helper').innerHTML=fairySVG(hk);$('#helperName').textContent=FAIRY[hk].n;}}
+  {const hk=FAIRY_K[step];if($('#helper').dataset.k!==hk){$('#helper').dataset.k=hk;$('#helper').innerHTML=fairySVG(hk);$('#helperName').textContent=FAIRY[hk].n;}}
   if(step==='shampoo'){shp.phase='foam';tool={kind:'none'};selectTool('shampoo',true);say('먼저 머리를 감겨 줄까? 샴푸를 누르고 머리를 문질러 봐!');}
 }
 function nextStep(){const i=STEPS.findIndex(s=>s.id===cur);if(i<STEPS.length-1){SFX.tap();go(STEPS[i+1].id);}}
@@ -877,53 +411,57 @@ $('#bFull').onclick=()=>{SFX.tap();if(document.fullscreenElement)document.exitFu
 function goFull(){const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>{});}
 $('#lulu').innerHTML=LULU();
 $('#lulu').addEventListener('pointerdown',()=>{SFX.tap();if(lastSay)say(lastSay);});
-const HELP_SAY={bangul:'나는 방울이! 보글보글 거품을 좋아해!',ribbon:'나는 리본이! 머리핀 붙이는 걸 도와줄게!',bomi:'나는 봄이! 발그레 볼터치가 제일 좋아!',byeoli:'나는 별이! 반짝반짝 드레스를 골라 봐!'};
+const HELP_SAY={bangul:'나는 방울이! 보글보글 거품을 좋아해!',ribbon:'나는 리본이! 머리 자르는 걸 도와줄게!',bomi:'나는 봄이! 발그레 볼터치가 제일 좋아!',byeoli:'나는 별이! 반짝반짝 드레스를 골라 봐!'};
 $('#helper').addEventListener('pointerdown',()=>{const k=$('#helper').dataset.k;SFX.sparkle();$('#helper').classList.add('cheer');setTimeout(()=>$('#helper').classList.remove('cheer'),900);if(HELP_SAY[k])say(HELP_SAY[k]);});
 
 /* 시작 화면 */
+let titleSt=null;
 function buildTitle(){
-  const st=freshState(0);st.deco=[{t:'tiara',x:200,y:106,r:0,s:1}];st.necklace='heart';st.wand='star';st.lashes='long';
-  $('#titleArch').innerHTML=fullSVG(st);
+  if(!titleSt){titleSt=freshState(5);titleSt.deco=[{t:'tiara',p:[0,.66,.2],s:1}];titleSt.necklace='heart';titleSt.wand='star';titleSt.lashes='long';}
+  if(!E.doll||E.doll.st!==titleSt)E.setDoll(titleSt);
+  E.mount($('#titleArch .h'));E.view('title',true);
   $('#titleLulu').innerHTML=LULU();
   if(!$('#titleFriends').innerHTML)$('#titleFriends').innerHTML=['byeoli','bangul','ribbon','bomi','dali','snow'].map((k,i)=>`<div class="fairy" style="left:${[548,560,1150,1160,600,1100][i]}px;top:${[150,560,250,450,680,680][i]}px;animation-delay:${i*.25}s">${fairySVG(k)}</div>`).join('');
   if(!buildTitle.done){buildTitle.done=1;
     [[60,40],[560,90],[1180,300],[620,640],[1220,700],[40,700],[980,600]].forEach(([x,y],i)=>{const s=el('div','deco-float',i%2?'♥':'✦');s.style.left=x+'px';s.style.top=y+'px';s.style.animationDelay=(i*.3)+'s';$('#scTitle').appendChild(s);});}
 }
+$('#titleArch').addEventListener('pointerdown',()=>{initAudio();E.dance('spin');SFX.whoosh();});
 $('#bStart').onclick=()=>{initAudio();SFX.yay();goFull();setTimeout(()=>say('안녕! 나는 요정 루루야. 린우의 헤어살롱에 온 걸 환영해!'),50);go('select');setTimeout(()=>say('오늘의 손님 공주님을 골라 줘!'),3600);};
 $('#bAlbumT').onclick=()=>{initAudio();SFX.tap();go('album');};
 
 /* 공주 고르기 */
-function setBody(b){bodyStyle=b;S.body=b;[['bMovie','movie'],['bChibi','chibi'],['bTall','tall']].forEach(([id,k])=>$('#'+id).classList.toggle('dim',b!==k));}
-$('#bMovie').onclick=()=>{initAudio();SFX.pop();setBody('movie');buildCards();say('만화 영화 주인공 같은 모습이에요!');};
-$('#bChibi').onclick=()=>{initAudio();SFX.pop();setBody('chibi');buildCards();say('아기 인형처럼 귀여운 모습이에요!');};
-$('#bTall').onclick=()=>{initAudio();SFX.pop();setBody('tall');buildCards();say('키가 큰 공주님 모습이에요!');};
 function buildCards(){
-  const c=$('#cards');c.innerHTML='';setBody(bodyStyle);
+  const c=$('#cards');c.innerHTML='';
   PRINCESSES.forEach((p,i)=>{
-    const st=freshState(i),vb=isChibi(st)?'15 52 370 270':isMovie(st)?'62 108 276 200':'50 64 300 218';
-    const b=el('button','card',fullSVG(st,vb)+`<div class="nm">${p.name}</div>`);
+    const b=el('button','card',`<div class="ph">💖</div><div class="nm">${p.name}</div>`);
     if(S.pi===i)b.classList.add('pick');
+    later(()=>{const u=E.thumbCached('card'+i,()=>E.thumbDoll(freshState(i),284,206,'card',-.25));const im=new Image();im.src=u;b.querySelector('.ph').replaceWith(im);});
     b.onclick=()=>{initAudio();SFX.sparkle();c.querySelectorAll('.card').forEach(x=>x.classList.remove('pick'));b.classList.add('pick');
-      S=freshState(i);clearMakeup();clearFx();renderChar();say(p.name+'님이 헤어살롱에 왔어요!');
+      S=freshState(i);E.setDoll(S);E.clearFx();say(p.name+'님이 헤어살롱에 왔어요!');
       clearTimeout(buildCards.t);buildCards.t=setTimeout(()=>{if(cur==='select')go('shampoo');},2300);};
     c.appendChild(b);
   });
 }
+// 무거운 그림은 하나씩 차례로 그려요 (화면이 멈추지 않게)
+const laterQ=[];let laterOn=false;
+function later(fn){laterQ.push(fn);if(!laterOn){laterOn=true;setTimeout(runLater,30);}}
+function runLater(){const fn=laterQ.shift();if(fn)try{fn();}catch(e){console.warn(e);}if(laterQ.length)setTimeout(runLater,16);else laterOn=false;}
 
 /* ========== 도구 패널 ========== */
 const TABS={
  shampoo:[{id:'wash',ic:'🧴',n:'머리 감기'}],
- hair:[{id:'style',ic:'💇‍♀️',n:'머리 모양'},{id:'hcolor',ic:'🎨',n:'머리색'},{id:'pins',ic:'🎀',n:'머리핀'}],
+ hair:[{id:'style',ic:'💇‍♀️',n:'머리 모양'},{id:'cut',ic:'✂️',n:'자르기'},{id:'curl',ic:'🌀',n:'고데기'},{id:'hcolor',ic:'🎨',n:'머리색'},{id:'dye',ic:'🌈',n:'염색'},{id:'pins',ic:'🎀',n:'머리핀'}],
  makeup:[{id:'lip',ic:'💋',n:'립스틱'},{id:'blush',ic:'🌸',n:'볼터치'},{id:'shadow',ic:'👁️',n:'아이섀도'},{id:'glitter',ic:'✨',n:'반짝이'},{id:'eyes',ic:'👀',n:'눈'},{id:'sticker',ic:'⭐',n:'스티커'},{id:'erase',ic:'🧽',n:'지우개'}],
  dress:[{id:'shape',ic:'👗',n:'드레스'},{id:'dcolor',ic:'🎨',n:'색깔'},{id:'pattern',ic:'💫',n:'무늬'},{id:'necklace',ic:'📿',n:'목걸이'},{id:'wand',ic:'🪄',n:'요술봉'},{id:'shoes',ic:'👠',n:'구두'}]
 };
-const TAB_SAY={style:'마음에 드는 머리 모양을 골라 봐!',hcolor:'머리색을 바꿔 볼까?',pins:'머리핀을 누르거나, 끌어다가 머리에 붙여 봐!',
+const TAB_SAY={style:'마음에 드는 머리 모양을 골라 봐! 빈 곳을 밀면 인형이 빙글 돌아가요!',cut:'가위로 머리카락을 싹둑 잘라 봐! 쑥쑥 스프레이를 뿌리면 다시 자라요!',
+ curl:'고데기로 문지르면 꼬불꼬불, 빗으로 빗으면 쭉 펴져요!',hcolor:'머리색을 바꿔 볼까?',dye:'염색 스프레이로 머리카락을 문질러 봐! 알록달록 바뀌어요!',pins:'머리핀을 누르거나, 끌어다가 머리에 붙여 봐!',
  lip:'이제 예쁘게 화장해 볼까? 립스틱을 고르고 입술을 살살 문질러 봐!',blush:'볼터치로 볼을 발그레하게 문질러 봐!',shadow:'눈 위를 문질러서 아이섀도를 칠해 봐!',
  glitter:'반짝이 가루를 얼굴에 톡톡 뿌려 봐!',eyes:'눈동자 색이랑 속눈썹을 바꿔 볼까?',sticker:'스티커를 누르거나 끌어다가 얼굴에 붙여 봐!',erase:'지우개로 문지르면 화장이 지워져!',
  shape:'무도회에 입고 갈 드레스를 골라 줘!',dcolor:'드레스 색깔을 골라 볼까?',pattern:'반짝반짝 무늬를 넣어 볼까?',necklace:'목걸이를 골라 봐!',wand:'요술봉을 들어 볼까?',shoes:'예쁜 구두를 골라 신어 볼까?'};
 function buildTabs(step){
   const t=$('#tabs');t.innerHTML='';
-  TABS[step].forEach((tb,i)=>{const b=el('button','tab',`<span class="ic">${tb.ic}</span>${tb.n}`);b.dataset.id=tb.id;b.onclick=()=>{SFX.tap();setTab(tb.id,true);};t.appendChild(b);});
+  TABS[step].forEach(tb=>{const b=el('button','tab',`<span class="ic">${tb.ic}</span>${tb.n}`);b.dataset.id=tb.id;b.onclick=()=>{SFX.tap();setTab(tb.id,true);};t.appendChild(b);});
   setTab(TABS[step][0].id,step!=='shampoo');
 }
 const LIP_C=[['#ff3d63','빨강'],['#ff7aa8','분홍'],['#ff8f70','산호'],['#d64fa0','자두'],['#c77dff','보라'],['#ff5fd2','반짝 분홍',1],['#ffb3c7','연분홍']];
@@ -932,21 +470,24 @@ const SHADOW_C=[['#c77dff','보라'],['#ff9ad5','분홍'],['#8ecdf7','하늘'],[
 const GLITTER=[{n:'금색',c:['#ffd54a','#fff2a0','#ffffff']},{n:'은색',c:['#ffffff','#e6ecff','#cfd8ff']},{n:'분홍',c:['#ff8cc6','#ffd1ea','#ffffff']},{n:'무지개',c:['#ff8fa3','#ffd54a','#8be0b5','#8ecdf7','#c9a8ff']}];
 const EYE_C=['#9a5ad8','#3e9be6','#1fb1a3','#7a4520','#ff5fa2','#e0a020'];
 const LASH=[['basic','기본'],['long','길게'],['volume','풍성'],['sparkle','반짝']];
-const STYLES=[['long','긴 머리'],['wavy','웨이브'],['twin','양갈래'],['pony','포니테일'],['bun','올림머리'],['braid','땋은 머리'],['bob','단발'],['buns','똥머리'],['curly','곱슬']];
+const STYLE_N={long:'긴 머리',wavy:'웨이브',curly:'곱슬',bob:'단발',pony:'포니테일',twin:'양갈래',bun:'올림머리',buns:'똥머리',braid:'땋은 머리'};
+const DYE_C=[['#ff5fa2','핫핑크'],['#ff8f3a','주황'],['#ffe14a','노랑'],['#5fe08a','초록'],['#4fc0ff','파랑'],['#9b6bff','보라'],['#ffffff','하양'],['#3b2b38','검정']];
 const DRESS_C=[['#ff9ccc','분홍'],['#c49bff','보라'],['#8ed2ff','하늘'],['#8ee8c8','민트'],['#ffe27a','노랑'],['#ff7a8f','빨강'],['#fdf3ff','흰색'],['#f3c75a','금색']];
 const PATTERNS=[['none','없음'],['hearts','하트'],['stars','별'],['dots','물방울'],['wave','물결'],['snow','눈꽃'],['glitter','반짝이']];
-const NECK=[['none','없음'],['pearl','진주'],['gold','금'],['heart','하트'],['gem','보석'],['shell','조개']];
+const NECK=[['none','없음'],['pearl','진주'],['gold','금 별'],['heart','하트'],['gem','보석'],['shell','조개']];
 const WANDS=[['none','없음'],['star','별'],['heart','하트'],['moon','달'],['snow','눈꽃'],['mic','마이크']];
 const SHOES=[['#ff7fb6','분홍'],['#b48cff','보라'],['#e6f4ff','유리'],['#ffc94a','금색'],['#ff5a6e','빨강'],['#ffffff','흰색']];
 
 function setTab(id,speak){
   tab=id;$('#tabs').querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
-  $('#lyDeco').classList.toggle('edit',cur==='hair'||id==='sticker');
   if(speak&&TAB_SAY[id])say(TAB_SAY[id]);
   const kinds={lip:LIP_C,blush:BLUSH_C,shadow:SHADOW_C};
   if(kinds[id]){const c=kinds[id][0];tool={kind:id,color:c[0],shine:!!c[2]};showHint(id);}
   else if(id==='glitter'){tool={kind:'glitter',colors:GLITTER[0].c,gi:0};showHint('glitter');}
   else if(id==='erase'){tool={kind:'erase'};}
+  else if(id==='cut'){tool={kind:'scissors'};}
+  else if(id==='curl'){tool={kind:'curler'};}
+  else if(id==='dye'){tool={kind:'dye',color:DYE_C[0][0]};}
   else if(cur!=='shampoo')tool={kind:'none'};
   renderItems();
 }
@@ -954,10 +495,17 @@ function itemBtn(html,label,sel,onClick,extra){
   const b=el('button','it'+(label?' hasl':'')+(sel?' sel':'')+(extra?' '+extra:''),html+(label?`<span class="lbl">${label}</span>`:''));
   if(onClick)b.onclick=onClick;$('#items').appendChild(b);return b;
 }
+// 3D 작은 그림 버튼 (먼저 빈 칸을 보여 주고 차례로 그려요)
+function thumbBtn(key,fn,label,sel,onClick){
+  const b=itemBtn('<span class="em">✨</span>',label,sel,onClick);const t0=tab;
+  later(()=>{if(tab!==t0||!b.isConnected)return;const u=E.thumbCached(key,fn);if(!u)return;const im=new Image();im.src=u;const e=b.querySelector('.em');if(e)e.replaceWith(im);});return b;
+}
 const swatch=(c,extra='')=>`<div class="sw" style="background:${c};${extra}"></div>`;
-function pickAnd(fn,x,y){return()=>{fn();SFX.sparkle();renderChar();if(x!=null){const q=y<300?H2C(S,x,y):B2C(S,x,y);sparkBurst(q.x,q.y,14,50);}cheer();renderItems();};}
+function sparkleAt(localY){const w=E.spinLocalToWorld(new E.THREE.Vector3(0,localY,.8));E.spark(w,16,.7);}
+function pickAnd(fn,what,y){return()=>{fn();SFX.sparkle();E.rebuild(what);sparkleAt(y);cheer();renderItems();};}
+const TOOLBTN=(k,ic,n)=>{const b=itemBtn(`<span style="font-size:60px">${ic}</span>`,n,tool.kind===k,()=>{SFX.tap();tool={...tool,kind:k};renderItems();});return b;};
 function renderItems(){
-  const it=$('#items');it.innerHTML='';const st=S;it.style.gridTemplateColumns=tab==='wash'?'repeat(3,1fr)':'';
+  const it=$('#items');it.innerHTML='';const st=S;it.style.gridTemplateColumns=(tab==='wash'||tab==='cut'||tab==='curl')?'repeat(3,1fr)':'';
   switch(tab){
   case 'wash':
     [['shampoo','🧴','샴푸'],['shower','🚿','샤워기'],['dryer','💨','드라이어']].forEach(([k,ic,n])=>{
@@ -965,12 +513,24 @@ function renderItems(){
       if(tool.glow===k)b.classList.add('glow');});
     break;
   case 'style':
-    STYLES.forEach(([k,n])=>itemBtn(fullSVG({...st,body:'tall',style:k,deco:[],wet:0},'40 30 320 330'),n,st.style===k,pickAnd(()=>st.style=k,200,180)));break;
+    STYLE_KEYS.forEach(k=>thumbBtn(`st:${k}:${st.hair}:${st.skin}`,()=>E.thumbDoll({...st,style:k,deco:[],stickers:[],wet:0},180,180,'card',-.5),STYLE_N[k],st.style===k,
+      pickAnd(()=>{st.style=k;st.deco=st.deco.filter(d=>d.t!=='crown');},'hair',2.6)));break;
+  case 'cut':
+    TOOLBTN('scissors','✂️','가위');TOOLBTN('grow','🧪','쑥쑥 스프레이');
+    itemBtn('<span style="font-size:60px">↩️</span>','처음 길이',false,()=>{SFX.poof();E.resetHair();sparkleAt(2.6);say('처음 머리로 돌아왔어요!');});
+    break;
+  case 'curl':
+    TOOLBTN('curler','🌀','고데기');TOOLBTN('comb','🪮','빗');TOOLBTN('blow','💨','바람');
+    break;
   case 'hcolor':
-    Object.keys(HAIR).forEach(k=>itemBtn(swatch(k==='rainbow'?'conic-gradient(#ff9ecf,#ffc27a,#fff08a,#a6f0c6,#9ad8ff,#c9a8ff,#ff9ecf)':`linear-gradient(${shade(HAIR[k],.35)},${HAIR[k]},${shade(HAIR[k],-.2)})`),HAIR_N[k],st.hair===k,pickAnd(()=>st.hair=k,200,150)));break;
+    Object.keys(HAIR_HEX).forEach(k=>itemBtn(swatch(k==='rainbow'?'conic-gradient(#ff9ecf,#ffc27a,#fff08a,#a6f0c6,#9ad8ff,#c9a8ff,#ff9ecf)':`linear-gradient(${shade(HAIR_HEX[k],.35)},${HAIR_HEX[k]},${shade(HAIR_HEX[k],-.2)})`),HAIR_N[k],st.hair===k,
+      ()=>{st.hair=k;E.doll.hair.setColor(k,true);E.rebuild('face');SFX.sparkle();sparkleAt(2.8);cheer();renderItems();}));break;
+  case 'dye':
+    DYE_C.forEach(([c,n])=>itemBtn(swatch(`radial-gradient(circle at 35% 30%,#fff 0 8%,transparent 9%),${c}`),n,tool.color===c,()=>{SFX.tap();tool={kind:'dye',color:c};renderItems();}));
+    itemBtn('↩️ 염색 지우기','',false,()=>{SFX.poof();E.doll.hair.setColor(st.hair,true);sparkleAt(2.8);},'wide');break;
   case 'pins':
-    HAIR_ITEMS.forEach(k=>{const b=itemBtn(`<svg viewBox="-48 -48 96 96">${ITEM[k].svg}</svg>`,ITEM[k].n,false,null);trayDrag(b,k,k==='crown'?1.15:k==='tiara'?1:.85);});
-    itemBtn('🧹 다 떼기','',false,()=>{SFX.poof();S.deco=S.deco.filter(d=>d.s<.6);renderDeco();},'wide');break;
+    HAIR_ITEMS.forEach(k=>{const b=itemBtn(`<svg viewBox="-48 -48 96 96">${ITEM[k].svg}</svg>`,ITEM[k].n,false,null);trayDrag(b,k,'pin');});
+    itemBtn('🧹 다 떼기','',false,()=>{SFX.poof();S.deco=[];E.rebuild('deco');},'wide');break;
   case 'lip':case 'blush':case 'shadow':{
     const list={lip:LIP_C,blush:BLUSH_C,shadow:SHADOW_C}[tab];
     list.forEach(([c,n,sh])=>itemBtn(swatch(sh?`radial-gradient(circle at 35% 30%,#fff 0 6%,transparent 7%),radial-gradient(circle at 65% 60%,#fff 0 5%,transparent 6%),${c}`:c),n,tool.color===c,()=>{SFX.tap();tool={kind:tab,color:c,shine:!!sh};showHint(tab);renderItems();}));
@@ -978,131 +538,169 @@ function renderItems(){
   case 'glitter':
     GLITTER.forEach((g,i)=>itemBtn(swatch(`radial-gradient(circle at 30% 30%,#fff 0 5%,transparent 6%),radial-gradient(circle at 70% 45%,#fff 0 4%,transparent 5%),radial-gradient(circle at 45% 72%,#fff 0 5%,transparent 6%),linear-gradient(135deg,${g.c.join(',')})`),g.n,tool.gi===i,()=>{SFX.sparkle();tool={kind:'glitter',colors:g.c,gi:i};showHint('glitter');renderItems();}));break;
   case 'eyes':
-    EYE_C.forEach(c=>itemBtn(`<svg viewBox="-20 -20 40 40"><ellipse rx="15" ry="17" fill="#fff" stroke="#e8c8d8"/><ellipse cy="2" rx="12" ry="14" fill="${c}"/><ellipse cy="3" rx="6" ry="7.5" fill="#2a1830"/><circle cx="-5" cy="-4" r="4" fill="#fff"/></svg>`,'',st.eye===c,pickAnd(()=>st.eye=c,200,205)));
-    LASH.forEach(([k,n])=>itemBtn(fullSVG({...st,body:'tall',lashes:k,deco:[]},'138 176 66 44'),n,st.lashes===k,pickAnd(()=>st.lashes=k,200,195)));break;
+    EYE_C.forEach(c=>itemBtn(`<svg viewBox="-20 -20 40 40"><ellipse rx="15" ry="17" fill="#fff" stroke="#e8c8d8"/><ellipse cy="2" rx="12" ry="14" fill="${c}"/><ellipse cy="3" rx="6" ry="7.5" fill="#2a1830"/><circle cx="-5" cy="-4" r="4" fill="#fff"/></svg>`,'',st.eye===c,pickAnd(()=>st.eye=c,'face',2.5)));
+    LASH.forEach(([k,n])=>itemBtn(`<img src="${lashThumb(st,k)}">`,n,st.lashes===k,pickAnd(()=>st.lashes=k,'face',2.5)));break;
   case 'sticker':
-    STICKERS.forEach(k=>{const b=itemBtn(`<svg viewBox="-40 -40 80 80">${ITEM[k].svg}</svg>`,'',false,null);trayDrag(b,k,.3);});
-    itemBtn('🧹 다 떼기','',false,()=>{SFX.poof();S.deco=S.deco.filter(d=>d.s>=.6);renderDeco();},'wide');break;
+    STICKERS.forEach(k=>{const b=itemBtn(`<svg viewBox="-40 -40 80 80">${ITEM[k].svg}</svg>`,'',false,null);trayDrag(b,k,'sticker');});
+    itemBtn('🧹 다 떼기','',false,()=>{SFX.poof();S.stickers=[];E.rebuild('face');},'wide');break;
   case 'erase':
     itemBtn('<span style="font-size:60px">🧽</span>','지우개',true,()=>{SFX.tap();tool={kind:'erase'};showHint('erase');});
-    itemBtn('💦 화장 다 지우기','',false,()=>{SFX.poof();clearMakeup();sparkBurst(200,220,20,60);say('깨끗하게 지웠어요!');},'wide');break;
+    itemBtn('💦 화장 다 지우기','',false,()=>{SFX.poof();clearMakeup();sparkleAt(2.4);say('깨끗하게 지웠어요!');},'wide');break;
   case 'shape':
-    Object.keys(SK).forEach(k=>itemBtn(fullSVG({...st,body:'tall',dress:{...st.dress,shape:k},deco:[],wand:'none'},'30 300 340 520'),SK_N[k],st.dress.shape===k,pickAnd(()=>st.dress.shape=k,200,600)));break;
+    Object.keys(DRESS_SHAPES).forEach(k=>thumbBtn(`ds:${k}:${st.dress.color}:${st.dress.pattern}:${st.skin}`,()=>E.thumbDoll({...st,dress:{...st.dress,shape:k},deco:[],stickers:[],wand:'none',wet:0},180,180,'dress'),DRESS_SHAPES[k],st.dress.shape===k,pickAnd(()=>st.dress.shape=k,'body',1.2)));break;
   case 'dcolor':
-    DRESS_C.forEach(([c,n])=>itemBtn(swatch(`linear-gradient(${shade(c,.4)},${c},${shade(c,-.15)})`),n,st.dress.color===c,pickAnd(()=>st.dress.color=c,200,600)));break;
+    DRESS_C.forEach(([c,n])=>itemBtn(swatch(`linear-gradient(${shade(c,.4)},${c},${shade(c,-.15)})`),n,st.dress.color===c,pickAnd(()=>st.dress.color=c,'body',1.2)));break;
   case 'pattern':
-    PATTERNS.forEach(([k,n])=>itemBtn(fullSVG({...st,body:'tall',dress:{...st.dress,pattern:k},deco:[]},'150 470 100 110'),n,st.dress.pattern===k,pickAnd(()=>st.dress.pattern=k,200,600)));break;
+    PATTERNS.forEach(([k,n])=>itemBtn(`<div class="sw" style="background:url(${patternCanvas(st.dress.color,k,160,160,54).toDataURL()}) center/cover"></div>`,n,st.dress.pattern===k,pickAnd(()=>st.dress.pattern=k,'body',1.2)));break;
   case 'necklace':
-    NECK.forEach(([k,n])=>itemBtn(k==='none'?'<span style="font-size:48px">🚫</span>':fullSVG({...st,body:'tall',necklace:k,deco:[]},'170 296 60 52'),n,st.necklace===k,pickAnd(()=>st.necklace=k,200,325)));break;
+    NECK.forEach(([k,n])=>k==='none'?itemBtn('<span style="font-size:48px">🚫</span>',n,st.necklace===k,pickAnd(()=>st.necklace=k,'neck',1.6))
+      :thumbBtn('nk:'+k,()=>E.thumbObj('neck',k),n,st.necklace===k,pickAnd(()=>st.necklace=k,'neck',1.6)));break;
   case 'wand':
-    WANDS.forEach(([k,n])=>itemBtn(k==='none'?'<span style="font-size:48px">🚫</span>':`<svg viewBox="270 410 90 160">${wandSVG({wand:k})}</svg>`,n,st.wand===k,pickAnd(()=>st.wand=k,320,450)));break;
+    WANDS.forEach(([k,n])=>k==='none'?itemBtn('<span style="font-size:48px">🚫</span>',n,st.wand===k,pickAnd(()=>st.wand=k,'wand',1.3))
+      :thumbBtn('wd:'+k,()=>E.thumbObj('wand',k),n,st.wand===k,pickAnd(()=>st.wand=k,'wand',1.3)));break;
   case 'shoes':
-    SHOES.forEach(([c,n])=>itemBtn(`<svg viewBox="160 840 80 40"><ellipse cx="186" cy="864" rx="18" ry="10" fill="${c}" stroke="${shade(c,-.32)}" stroke-width="2"/><ellipse cx="214" cy="864" rx="18" ry="10" fill="${c}" stroke="${shade(c,-.32)}" stroke-width="2"/><path d="${heartD(186,857,4)}" fill="#fff"/><path d="${heartD(214,857,4)}" fill="#fff"/></svg>`,n,st.shoes===c&&!st.boots,pickAnd(()=>{st.shoes=c;st.boots=false;},200,860)));
-    itemBtn(`<svg viewBox="160 750 80 130"><path d="M178,770 L198,770 L199,852 Q203,869 188,870 Q173,869 177,852 Z M202,770 L222,770 L223,852 Q227,869 212,870 Q197,869 201,852 Z" fill="${st.shoes}" stroke="${shade(st.shoes,-.32)}" stroke-width="2"/></svg>`,'부츠',st.boots,pickAnd(()=>st.boots=true,200,820));break;
+    SHOES.forEach(([c,n])=>itemBtn(`<svg viewBox="160 840 80 40"><ellipse cx="186" cy="864" rx="18" ry="10" fill="${c}" stroke="${shade(c,-.32)}" stroke-width="2"/><ellipse cx="214" cy="864" rx="18" ry="10" fill="${c}" stroke="${shade(c,-.32)}" stroke-width="2"/><path d="${heartD(186,857,4)}" fill="#fff"/><path d="${heartD(214,857,4)}" fill="#fff"/></svg>`,n,st.shoes===c&&!st.boots,pickAnd(()=>{st.shoes=c;st.boots=false;},'body',.2)));
+    itemBtn(`<svg viewBox="160 750 80 130"><path d="M178,770 L198,770 L199,852 Q203,869 188,870 Q173,869 177,852 Z M202,770 L222,770 L223,852 Q227,869 212,870 Q197,869 201,852 Z" fill="${st.shoes}" stroke="${shade(st.shoes,-.32)}" stroke-width="2"/></svg>`,'부츠',st.boots,pickAnd(()=>st.boots=true,'body',.4));break;
   }
 }
-/* 핀·스티커 끌어다 붙이기 */
-const PIN_POS=[[138,128],[262,128],[120,172],[280,172],[166,98],[234,98]],STK_POS=[[152,240],[248,240],[136,214],[264,214],[200,150],[180,272],[220,272]];
+
+/* ========== 머리핀·스티커 붙이기 ========== */
+const PIN_POS=[N3(-.72,.5,.42),N3(.72,.5,.42),N3(-.86,.18,.3),N3(.86,.18,.3),N3(-.42,.86,.3),N3(.42,.86,.3)];
+const STK_POS=[[-.6,-.38],[.6,-.38],[-.66,-.12],[.66,-.12],[0,.42],[-.3,-.72],[.3,-.72]];
 let pinI=0,stkI=0;
-function addDeco(t,x,y,s){
-  if(x==null){
-    if(t==='crown'&&s>1){x=200;y=S.style==='bun'?58:88;}else if(t==='tiara'&&s>=1&&s<1.1){x=200;y=106;}
-    else if(s<.6){[x,y]=STK_POS[stkI++%STK_POS.length];}else{[x,y]=PIN_POS[pinI++%PIN_POS.length];}
-  }
-  S.deco.push({t,x,y,r:(t==='crown'||t==='tiara')?0:Math.round(rand(-18,18)),s});
-  if(S.deco.length>30)S.deco.shift();
-  renderDeco();SFX.pop();const q=H2C(S,x,y);sparkBurst(q.x,q.y,10,s<.6?10:30);cheer();
+function crownPos(t){const top=S.style==='bun'?1.42:S.style==='buns'?1.12:1.0;return t==='crown'?[0,top,-.05]:[0,.66,.2];}
+function addDeco(t,hit){
+  let p;
+  if(t==='crown'||t==='tiara'){p=crownPos(t);S.deco=S.deco.filter(d=>d.t!==t);}
+  else if(hit){const v=hit.headLocal.clone();const l=v.length();v.setLength(Math.max(l,1.06)+.04);p=[v.x,v.y,v.z];}
+  else p=[...PIN_POS[pinI++%PIN_POS.length]];
+  S.deco.push({t,p,r:Math.round(rand(-18,18)),s:t==='crown'?.75:t==='tiara'?1:.9});if(S.deco.length>24)S.deco.shift();
+  E.rebuild('deco');SFX.pop();const w=E.doll.head.localToWorld(new E.THREE.Vector3(...p));E.spark(w,12,.25);cheer();
 }
-function trayDrag(btn,t,s){
+function addSticker(t,fx,fy){
+  if(fx==null){[fx,fy]=STK_POS[stkI++%STK_POS.length];}
+  S.stickers.push({t,x:fx,y:fy,r:Math.round(rand(-20,20)),s:.7});if(S.stickers.length>20)S.stickers.shift();
+  E.rebuild('face');SFX.pop();cheer();
+}
+function trayDrag(btn,t,kind){
   btn.addEventListener('pointerdown',e=>{
-    e.preventDefault();const s0=toStage(e);let ghost=null;btn.setPointerCapture(e.pointerId);
+    e.preventDefault();initAudio();const s0=toStage(e);let ghost=null;btn.setPointerCapture(e.pointerId);
     const mv=ev=>{const p=toStage(ev);if(!ghost&&Math.hypot(p.x-s0.x,p.y-s0.y)>14){ghost=el('div','ghost',`<svg viewBox="-50 -50 100 100">${ITEM[t].svg}</svg>`);stage.appendChild(ghost);SFX.tap();}
       if(ghost){ghost.style.left=p.x+'px';ghost.style.top=p.y+'px';}};
     const up=ev=>{btn.removeEventListener('pointermove',mv);btn.removeEventListener('pointerup',up);btn.removeEventListener('pointercancel',up);
-      if(ghost){ghost.remove();if(ev.type==='pointerup'&&inRect(ev,$('#area').getBoundingClientRect())){const p=C2H(toChar(ev));addDeco(t,p.x,p.y,s);}}
-      else if(ev.type==='pointerup')addDeco(t,null,null,s);};
+      if(ghost){ghost.remove();if(ev.type==='pointerup'&&inRect(ev,area.getBoundingClientRect())){
+          if(kind==='pin'){const h=E.hit(ev,['hair','head','face']);addDeco(t,h);}
+          else{const h=E.hit(ev,['face']);if(h)addSticker(t,h.fx,h.fy);else addSticker(t);}}}
+      else if(ev.type==='pointerup'){kind==='pin'?addDeco(t,null):addSticker(t);}};
     btn.addEventListener('pointermove',mv);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);
   });
 }
-/* 붙인 장식 옮기기·떼기 */
-let act=null;
-lyDeco.addEventListener('pointerdown',e=>{
-  const g=e.target.closest('.deco');if(!g||act)return;e.stopPropagation();e.preventDefault();
-  const i=+g.dataset.i;act={id:e.pointerId,deco:i,g};lyDeco.setPointerCapture(e.pointerId);SFX.tap();
-});
-lyDeco.addEventListener('pointermove',e=>{
-  if(!act||act.deco==null||e.pointerId!==act.id)return;const d=S.deco[act.deco],p=C2H(toChar(e));d.x=p.x;d.y=p.y;
-  act.g.setAttribute('transform',`translate(${d.x.toFixed(1)},${d.y.toFixed(1)}) rotate(${d.r}) scale(${d.s*1.15})`);
-});
-const decoUp=e=>{
-  if(!act||act.deco==null||e.pointerId!==act.id)return;const i=act.deco;act=null;
-  if(!inRect(e,$('#area').getBoundingClientRect())){S.deco.splice(i,1);SFX.poof();}else SFX.pop();
-  renderDeco();
-};
-lyDeco.addEventListener('pointerup',decoUp);lyDeco.addEventListener('pointercancel',decoUp);
+
+/* ========== 화장 칠하기 ========== */
+function mkg(){return E.doll.mkG;}
+function clearMakeup(){const g=mkg();g.clearRect(0,0,1024,1024);E.rebuild('face');}
+function sparkShape(c,x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-s*2);c.quadraticCurveTo(x,y,x+s*2,y);c.quadraticCurveTo(x,y,x,y+s*2);c.quadraticCurveTo(x,y,x-s*2,y);c.quadraticCurveTo(x,y,x,y-s*2);c.fill();}
+function rgbaH(hex,a){const c=hex.replace('#','');return `rgba(${parseInt(c.substr(0,2),16)},${parseInt(c.substr(2,2),16)},${parseInt(c.substr(4,2),16)},${a})`;}
+function dab(x,y){
+  const t=tool,g=mkg();if(!REGION[t.kind])return;
+  g.save();g.clip(REGION[t.kind]);
+  if(t.kind==='lip'){g.globalAlpha=.5;g.fillStyle=t.color;g.beginPath();g.arc(x,y,22,0,7);g.fill();
+    if(t.shine&&Math.random()<.5){g.globalAlpha=.9;sparkShape(g,x+rand(-25,25),y+rand(-20,20),3.5,'#fff');}}
+  else if(t.kind==='blush'){const r=g.createRadialGradient(x,y,0,x,y,70);r.addColorStop(0,rgbaH(t.color,.13));r.addColorStop(1,rgbaH(t.color,0));g.fillStyle=r;g.beginPath();g.arc(x,y,70,0,7);g.fill();}
+  else if(t.kind==='shadow'){const r=g.createRadialGradient(x,y,0,x,y,44);r.addColorStop(0,rgbaH(t.color,.3));r.addColorStop(1,rgbaH(t.color,0));g.fillStyle=r;g.beginPath();g.arc(x,y,44,0,7);g.fill();}
+  else if(t.kind==='glitter'){for(let k=0;k<2;k++){const a=Math.random()*6.28,rr=Math.random()*48;g.globalAlpha=.95;sparkShape(g,x+Math.cos(a)*rr,y+Math.sin(a)*rr,3+Math.random()*7,pick(t.colors));}}
+  else if(t.kind==='erase'){g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.beginPath();g.arc(x,y,50,0,7);g.fill();}
+  g.restore();
+}
+let paintCount=0,lastPraise=0,lastTick=0;
+function paintLine(a,b){
+  const step=tool.kind==='glitter'?26:7,d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/step));
+  for(let i=1;i<=n;i++)dab(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n);
+  E.rebuild('face');
+  paintCount++;const now=Date.now();
+  if(now-lastTick>260){lastTick=now;tone(tool.kind==='glitter'?rand(1800,2600):rand(900,1200),.06,'sine',.04);}
+  if(paintCount>140&&now-lastPraise>9000){paintCount=0;lastPraise=now;SFX.sparkle();say(pick(['우와, 너무 예뻐요!','반짝반짝 공주님!','멋진 솜씨예요!','공주님이 정말 좋아해요!']));}
+}
+function showHint(kind){if(!E.doll||!REGION[kind])return;E.doll.hint=kind;E.doll.hintT=0;}
 
 /* ========== 손가락으로 문지르기 ========== */
-const area=$('#area'),cursorEl=$('#cursor');
-const CURSOR={shampoo:'🧴',shower:'🚿',dryer:'💨',lip:'💄',blush:'🖌️',shadow:'🖌️',glitter:'✨',erase:'🧽'};
+const cursorEl=$('#cursor');
+const CURSOR={shampoo:'🧴',shower:'🚿',dryer:'💨',lip:'💄',blush:'🖌️',shadow:'🖌️',glitter:'✨',erase:'🧽',scissors:'✂️',grow:'🧪',curler:'🌀',comb:'🪮',blow:'💨',dye:'🖌️'};
 let shp={phase:'foam',dist:0};
 function selectTool(k,quiet){tool={kind:k,glow:tool.glow===k?null:tool.glow};nextTool=null;if(!quiet)SFX.tap();if(cur==='shampoo'&&tab==='wash')renderItems();}
-// 다음 도구는 손가락을 뗀 뒤에 바뀌어요 (문지르는 중에 갑자기 바뀌지 않게)
-let nextTool=null;
+let nextTool=null,act=null;
 function glowTool(k){if(act){nextTool=k;tool.glow=k;}else tool={kind:k,glow:k};renderItems();}
-function inHair(p){
-  p=C2H(p);const dx=p.x-200;
-  if(S.style==='buns'&&(Math.hypot(p.x-138,p.y-98)<42||Math.hypot(p.x-262,p.y-98)<42))return true;
-  if(Math.abs(dx)<72&&p.y>168&&p.y<290)return false;
-  if(Math.hypot(dx*.9,p.y-180)<132&&p.y<300)return true;
-  if((S.style==='long'||S.style==='wavy')&&p.y<575&&p.x>82&&p.x<318)return true;
-  if(S.style==='curly'&&p.y<600&&p.x>45&&p.x<355)return true;
-  if(S.style==='twin'&&p.y<500&&(p.x<150||p.x>250)&&p.x>45&&p.x<355)return true;
-  if(S.style==='pony'&&p.x>250&&p.x<352&&p.y<475)return true;
-  if(S.style==='braid'&&p.x>255&&p.x<318&&p.y<545)return true;
-  if(S.style==='bun'&&Math.hypot(dx,p.y-80)<50)return true;
-  if(S.style==='bob'&&p.y<318&&p.x>100&&p.x<300)return true;
-  return false;
-}
-function shampooRub(a,b,first){
-  const d=Math.hypot(b.x-a.x,b.y-a.y);
-  if(tool.kind==='shampoo'){
-    shp.dist+=d;if(first)shp.dist=8;
-    if(inHair(b)&&shp.dist>7){shp.dist=0;if(bubbles.length<160)bubbles.push({x:b.x+rand(-9,9),y:b.y+rand(-9,9),r:rand(6,15),ph:rand(0,6)});
-      if(Math.random()<.35)SFX.bubble();if(S.wet<1)setWet(Math.min(1,S.wet+.025));}
-    if(shp.phase==='foam'&&bubbles.length>=55){shp.phase='rinse';SFX.yay();say('거품이 보글보글! 이제 샤워기로 깨끗하게 헹궈 줘!');glowTool('shower');}
-  }else if(tool.kind==='shower'){
-    for(let i=0;i<3;i++)parts.push({t:'drop',x:b.x+rand(-14,14),y:b.y+rand(-10,0),vx:rand(-.3,.3),vy:rand(1,3),life:28,max:28});
-    const n=bubbles.length;bubbles=bubbles.filter(q=>Math.hypot(q.x-b.x,q.y-b.y)>30);if(bubbles.length<n&&Math.random()<.5)SFX.pop();
-    if(inHair(b)&&S.wet<1)setWet(Math.min(1,S.wet+.015));
-    if(shp.phase==='rinse'&&bubbles.length===0){shp.phase='dry';setWet(1);SFX.sparkle();say('깨끗해졌다! 이제 드라이어로 보송보송 말려 줘!');loopStop();glowTool('dryer');}
-  }else if(tool.kind==='dryer'){
-    if(Math.random()<.6)parts.push({t:'wind',x:b.x+rand(-10,10)+16,y:b.y+rand(-14,14),vx:rand(-3,-1.5),vy:rand(-.4,.4),life:20,max:20});
-    if(inHair(b)&&S.wet>0){setWet(Math.max(0,S.wet-.009));
-      if(S.wet===0&&shp.phase==='dry'){shp.phase='done';loopStop();SFX.yay();{const q=H2C(S,200,170);sparkBurst(q.x,q.y,30,110);}say('반짝반짝 찰랑찰랑 머릿결 완성! 다음 버튼을 눌러 볼까?');pulseNext();tool.glow=null;renderItems();}}
+function setWet(w){S.wet=w;E.doll.hair.setWet(w);}
+function foamCount(){return E.doll.foam?E.doll.foam.length:0;}
+const HAIRHIT=['hair','head','face'];
+function shampooAct(e,first){
+  const k=tool.kind;
+  if(k==='shampoo'){const h=E.hit(e,HAIRHIT);if(!h||h.name==='face')return;
+    const lp=h.local;if(!act.lastFoam||act.lastFoam.distanceTo(lp)>.1||first){act.lastFoam=lp.clone();
+      if(E.doll.addFoam(lp)){if(Math.random()<.35)SFX.bubble();if(S.wet<1)setWet(Math.min(1,S.wet+.025));}}
+    if(shp.phase==='foam'&&foamCount()>=50){shp.phase='rinse';SFX.yay();say('거품이 보글보글! 이제 샤워기로 깨끗하게 헹궈 줘!');glowTool('shower');}
+  }else if(k==='shower'){
+    const w=E.rayPoint(e);E.drops(w.clone().add(new E.THREE.Vector3(0,.25,0)),3);
+    const h=E.hit(e,HAIRHIT);if(h){const n=E.doll.rinse(h.local);if(n&&Math.random()<.5)SFX.pop();if(S.wet<1)setWet(Math.min(1,S.wet+.015));E.drops(h.point,2);}
+    if(shp.phase==='rinse'&&foamCount()===0){shp.phase='dry';setWet(1);SFX.sparkle();say('깨끗해졌다! 이제 드라이어로 보송보송 말려 줘!');loopStop();glowTool('dryer');}
+  }else if(k==='dryer'){
+    const w=E.rayPoint(e);const dir=new E.THREE.Vector3(rand(-.3,.3),.15,-1).normalize();if(Math.random()<.7)E.windFx(w,dir);
+    const h=E.hit(e,HAIRHIT);if(h){E.wind(h.local,new E.THREE.Vector3(rand(-1,1)*.5,.4,-.6).normalize(),true);
+      if(S.wet>0){setWet(Math.max(0,S.wet-.01));
+        if(S.wet===0&&shp.phase==='dry'){shp.phase='done';loopStop();SFX.yay();sparkleAt(2.6);say('반짝반짝 찰랑찰랑 머릿결 완성! 다음 버튼을 눌러 볼까?');pulseNext();tool.glow=null;renderItems();}}}
+    else E.wind(null,null,false);
   }
 }
+let lastSnip=0,lastSpray=0;
+function hairAct(e,first){
+  const k=tool.kind;
+  if(k==='scissors'){if(act.lastScr){const n=E.cut(act.lastScr,{x:e.clientX,y:e.clientY});if(n&&performance.now()-lastSnip>120){lastSnip=performance.now();SFX.snip();paintPraise();}}act.lastScr={x:e.clientX,y:e.clientY};return;}
+  const h=E.hit(e,HAIRHIT);
+  if(k==='blow'){const w=E.rayPoint(e);E.windFx(w,new E.THREE.Vector3(rand(-.3,.3),.1,-1).normalize());if(h)E.wind(h.local,new E.THREE.Vector3(rand(-1,1)*.6,.5,-.6).normalize(),true);return;}
+  if(!h)return;
+  const now=performance.now();
+  if(k==='grow'){const n=E.grow(h.local);if(now-lastSpray>200){lastSpray=now;SFX.spray();}E.spark(h.point,2,.3,['#b6ffcf','#ffffff','#fff6a0']);if(n)paintPraise();}
+  else if(k==='curler'){E.curl(h.local,.01);E.spark(h.point,1,.2,['#ffd1ea','#ffffff']);if(now-lastSpray>300){lastSpray=now;tone(rand(500,700),.08,'sine',.05);}paintPraise();}
+  else if(k==='comb'){E.curl(h.local,-.02);E.wind(h.local,new E.THREE.Vector3(0,-1,0),true);if(now-lastSpray>300){lastSpray=now;noise(.08,2500,.06,0,'bandpass',2);}}
+  else if(k==='dye'){const n=E.dye(h.local,tool.color);if(now-lastSpray>200){lastSpray=now;SFX.spray();}E.spark(h.point,2,.25,[tool.color,'#ffffff']);if(n)paintPraise();}
+}
+function paintPraise(){paintCount++;const now=Date.now();if(paintCount>60&&now-lastPraise>9000){paintCount=0;lastPraise=now;SFX.sparkle();say(pick(['우와, 멋진 머리예요!','진짜 미용사 같아요!','공주님이 정말 좋아해요!','반짝반짝 예뻐요!']));}}
 function moveCursor(e){const k=CURSOR[tool.kind];if(!k){cursorEl.style.display='none';return;}const p=toStage(e);cursorEl.textContent=k;cursorEl.style.display='block';cursorEl.style.left=p.x+'px';cursorEl.style.top=p.y+'px';}
+const ROT_OK=()=>cur!=='makeup';
 area.addEventListener('pointerdown',e=>{
-  if(act||e.target.closest('.deco'))return;e.preventDefault();
-  const p=toChar(e);act={id:e.pointerId,last:p};try{area.setPointerCapture(e.pointerId);}catch(_){}
-  moveCursor(e);
-  if(cur==='shampoo'){if(tool.kind==='shower')loopStart('water');if(tool.kind==='dryer')loopStart('dryer');shampooRub(p,p,true);}
-  else if(cur==='makeup'&&REG[tool.kind]){const h=C2H(p);paintLine(h,h);}
-  else if(cur==='dress'||cur==='hair'){sparkBurst(p.x,p.y,6,10);}
+  if(act||e.target.closest('.rotb'))return;e.preventDefault();initAudio();
+  try{area.setPointerCapture(e.pointerId);}catch(_){}
+  act={id:e.pointerId,x:e.clientX,y:e.clientY,mode:'rot'};
+  // 붙인 핀·스티커 옮기기
+  if(cur==='hair'&&tab==='pins'){const d=E.hitDeco(e);if(d!=null){act.mode='deco';act.deco=d;SFX.tap();return;}}
+  if(cur==='makeup'&&tab==='sticker'){const h=E.hit(e,['face']);if(h){let bi=-1,bd=.14;S.stickers.forEach((s,i)=>{const d=Math.hypot(s.x-h.fx,s.y-h.fy);if(d<bd){bd=d;bi=i;}});if(bi>=0){act.mode='stk';act.stk=bi;SFX.tap();return;}}}
+  const k=tool.kind;
+  if(cur==='shampoo'&&CURSOR[k]){act.mode='tool';moveCursor(e);if(k==='shower')loopStart('water');if(k==='dryer')loopStart('dryer');shampooAct(e,true);return;}
+  if(cur==='hair'&&CURSOR[k]){const h=E.hit(e,HAIRHIT);if(h||k==='scissors'||k==='blow'){act.mode='tool';moveCursor(e);act.lastScr={x:e.clientX,y:e.clientY};if(k==='blow')loopStart('dryer');hairAct(e,true);return;}}
+  if(cur==='makeup'&&REGION[k]){const h=E.hit(e,['face']);act.mode='paint';moveCursor(e);if(h){act.last=F(h.fx,h.fy);paintLine(act.last,act.last);}return;}
+  // 인형을 누르면 반짝
+  const h=E.hit(e);if(h){E.spark(h.point,8,.2);act.tapHit=true;}
+  if(!ROT_OK())act.mode='none';
 });
 area.addEventListener('pointermove',e=>{
-  if(!act||act.deco!=null||e.pointerId!==act.id)return;const p=toChar(e);moveCursor(e);
-  if(cur==='shampoo')shampooRub(act.last,p);else if(cur==='makeup'&&REG[tool.kind])paintLine(C2H(act.last),C2H(p));
-  act.last=p;
+  if(!act||e.pointerId!==act.id)return;
+  if(act.mode==='rot'){const dx=e.clientX-act.x;act.x=e.clientX;E.rotate(dx*.012/SC);return;}
+  if(act.mode==='deco'){const h=E.hit(e,['hair','head','face']);if(h){const v=h.headLocal.clone();v.setLength(Math.max(v.length(),1.06)+.04);const d=S.deco[act.deco];if(d&&d.t!=='crown'&&d.t!=='tiara'){d.p=[v.x,v.y,v.z];E.rebuild('deco');}}return;}
+  if(act.mode==='stk'){const h=E.hit(e,['face']);if(h){const s=S.stickers[act.stk];s.x=h.fx;s.y=h.fy;E.rebuild('face');}return;}
+  if(act.mode==='tool'){moveCursor(e);if(cur==='shampoo')shampooAct(e);else hairAct(e);return;}
+  if(act.mode==='paint'){moveCursor(e);const h=E.hit(e,['face']);if(h){const p=F(h.fx,h.fy);if(act.last)paintLine(act.last,p);act.last=p;}else act.last=null;}
 });
-const areaUp=e=>{if(!act||act.deco!=null||e.pointerId!==act.id)return;act=null;loopStop();cursorEl.style.display='none';
+const areaUp=e=>{if(!act||e.pointerId!==act.id)return;const a=act;act=null;loopStop();cursorEl.style.display='none';E.wind(null,null,false);
+  if(a.mode==='deco'){if(!inRect(e,area.getBoundingClientRect())){S.deco.splice(a.deco,1);SFX.poof();E.rebuild('deco');}else SFX.pop();}
+  if(a.mode==='stk'){if(!inRect(e,area.getBoundingClientRect())){S.stickers.splice(a.stk,1);SFX.poof();E.rebuild('face');}else SFX.pop();}
   if(nextTool){tool={kind:nextTool,glow:nextTool};nextTool=null;if(tab==='wash')renderItems();}};
 area.addEventListener('pointerup',areaUp);area.addEventListener('pointercancel',areaUp);
+$('#rotL').addEventListener('pointerdown',e=>{e.stopPropagation();SFX.whoosh();E.rotate(-Math.PI/2);});
+$('#rotR').addEventListener('pointerdown',e=>{e.stopPropagation();SFX.whoosh();E.rotate(Math.PI/2);});
 
 /* ========== 무도회 ========== */
 $('#ballBg').innerHTML=sceneSVG('ball');
-const BALL_F=[['byeoli',80,150],['bangul',210,320],['ribbon',60,470],['dali',1000,120],['bomi',1120,270],['snow',900,320]];
-$('#ballFairies').innerHTML=BALL_F.map(([k,x,y],i)=>`<div class="fairy" style="left:${x}px;top:${y}px;animation-delay:${(i*.3).toFixed(1)}s">${fairySVG(k)}</div>`).join('');
+const BALL_F=[['byeoli',-3.3,2.9,-.6],['bangul',-2.7,1.4,.5],['ribbon',-3.6,.55,-.4],['dali',3.3,3.0,-.6],['bomi',2.8,1.5,.5],['snow',3.6,.55,-.4]];
 let confT=null;
 function confetti(){
   const cv=$('#confetti'),c=cv.getContext('2d');const ps=[];
@@ -1115,33 +713,34 @@ function confetti(){
     if(alive&&now-t0<9000&&cur==='stage')confT=requestAnimationFrame(f);else c.clearRect(0,0,1280,800);};
   confT=requestAnimationFrame(f);
 }
-function spin(){charSpin.classList.remove('spin');void charSpin.offsetWidth;charSpin.classList.add('spin');SFX.whoosh();setTimeout(()=>SFX.sparkle(),500);const q=B2C(S,200,600);sparkBurst(q.x,q.y,24,170);}
-function cheerFairies(ms){document.querySelectorAll('.fairy').forEach(f=>f.classList.add('cheer'));clearTimeout(cheerFairies.t);cheerFairies.t=setTimeout(()=>document.querySelectorAll('.fairy').forEach(f=>f.classList.remove('cheer')),ms);}
+function spin(){E.dance('spin');SFX.whoosh();setTimeout(()=>SFX.sparkle(),500);E.spark(E.spinLocalToWorld(new E.THREE.Vector3(0,1.4,.5)),26,1.4);}
+function cheerFairies(ms){E.cheerFairies(ms);}
 function enterBall(){
-  showScreen('scBall');mount($('#ballChar'),focusFor('stage'),false);
+  showScreen('scBall');E.mount($('#ballStage'));E.view('stage',true);E.faceFront();
   const idol=S.dress.shape==='idol';$('#ballBg').innerHTML=sceneSVG(idol?'concert':'ball');
+  E.fairies(true,BALL_F);E.spots(idol);
   photoBg=idol?'concert':'ball';
   say(idol?'와아, 콘서트 무대에 올라왔어! 신나게 노래하고 춤을 춰요!':'와아, 무도회에 도착했어! 공주님이 빙글빙글 춤을 춰요!');
   setTimeout(()=>{if(cur!=='stage')return;spin();SFX.applause();confetti();cheerFairies(3500);},900);
   setTimeout(()=>{if(cur==='stage')say('정말 멋져요! 이제 사진을 찍으러 가 볼까?');},5200);
 }
 $('#bSpin').onclick=()=>{spin();SFX.applause();cheerFairies(3000);if(Math.random()<.5)say(pick(['공주님 최고!','빙글빙글 너무 예뻐요!','요정들이 박수를 쳐요!']));};
-$('#ballChar').addEventListener('pointerdown',()=>{if(cur==='stage'){spin();cheerFairies(2500);}});
+$('#ballStage').addEventListener('pointerdown',e=>{if(cur!=='stage')return;const h=E.hit(e);if(h){spin();cheerFairies(2500);}});
 $('#bToPhoto').onclick=()=>{SFX.tap();go('photo');};
 
 /* ========== 사진 ========== */
 let photoBg='ball';
 function enterPhoto(){
   showScreen('scPhoto');$('#frameBg').innerHTML=sceneSVG(photoBg);
-  mount($('#frameChar'),focusFor('photo'),false);
+  E.mount($('#frameChar'));E.view('photo',true);E.faceFront();
   $('#frameCap').textContent='👑 '+S.name+' 👑';
   const g=$('#bgGrid');g.innerHTML='';
   SCENES.forEach(sc=>{const b=el('button','bgb'+(sc.id===photoBg?' sel':''),sceneSVG(sc.id)+`<span class="lbl">${sc.n}</span>`);
     b.onclick=()=>{SFX.tap();photoBg=sc.id;$('#frameBg').innerHTML=sceneSVG(sc.id);g.querySelectorAll('.bgb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};g.appendChild(b);});
   say('배경을 고르고 찰칵 버튼을 눌러 봐!');
 }
+$('#frameChar').addEventListener('pointerdown',()=>{if(cur==='photo'){E.dance('bounce');SFX.pop();}});
 function svgImg(str){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);});}
-const wrapSVG=(defs,inner)=>`<svg xmlns="${NS}" width="400" height="900" viewBox="0 0 400 900">${defs?`<defs>${defs}</defs>`:''}${inner}</svg>`;
 function dateStr(d=new Date()){return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;}
 async function makePhoto(){
   const W=680,H=940,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
@@ -1149,9 +748,7 @@ async function makePhoto(){
   const px=40,py=40,pw=600,ph=760;
   const bg=await svgImg(sceneSVG(photoBg,true));const sw=720*pw/ph;
   g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();g.drawImage(bg,(1280-sw)/2,0,sw,720,px,py,pw,ph);
-  const [back,front,deco]=await Promise.all([svgImg(wrapSVG(defsAll(S,'q'),backInner(S,'q'))),svgImg(wrapSVG(defsAll(S,'r'),frontInner(S,'r'))),svgImg(wrapSVG('',decoInner(S)))]);
-  const cs=.8,cw=400*cs,ch=900*cs,cx=px+(pw-cw)/2,cy=py+(ph-ch)/2+12;
-  g.drawImage(back,cx,cy,cw,ch);const a0=H2C(S,MX,MY),a1=H2C(S,MX+200,MY+220),mk=[a0.x,a0.y,a1.x-a0.x,a1.y-a0.y];g.drawImage(lyMakeup,cx+mk[0]*cs,cy+mk[1]*cs,mk[2]*cs,mk[3]*cs);g.drawImage(front,cx,cy,cw,ch);g.drawImage(deco,cx,cy,cw,ch);
+  const shot=E.photo(pw,ph);g.drawImage(shot,px,py);
   g.restore();
   g.textAlign='center';g.fillStyle='#ff5fa2';g.font='900 42px "Samsung Sans","Noto Sans KR",sans-serif';g.fillText('👑 '+S.name+' 👑',W/2,866);
   g.fillStyle='#c48aa8';g.font='800 24px "Samsung Sans","Noto Sans KR",sans-serif';g.fillText(dateStr()+'  린우의 헤어살롱',W/2,910);
@@ -1194,10 +791,13 @@ function buildAlbum(){
   a.slice().reverse().forEach((p,ri)=>{const i=a.length-1-ri;const b=el('button');const im=el('img');im.src=p.img;b.appendChild(im);b.onclick=()=>{SFX.tap();showPhoto(p.img,false,i);};g.appendChild(b);});
 }
 
+
 /* 시작 */
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running')AC.resume();},{passive:true});
-renderChar();buildTitle();
+try{E.init();}catch(err){console.error(err);$('#nogl').classList.remove('hide');}
+preloadStickers(STICKERS).then(()=>{buildTitle();$('#loading').remove();});
+window.__E=E;window.__S=()=>S;window.__go=go;
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

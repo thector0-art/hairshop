@@ -1,6 +1,6 @@
 // 인터넷이 없어도 게임이 열리도록 파일을 탭에 저장해 둡니다.
-const CACHE = 'princess-salon-v4';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE = 'princess-salon-v5-3d';
+const FILES = ['./', './index.html', './doll3d.js', './art2d.js', './three.min.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
