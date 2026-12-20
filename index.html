@@ -330,7 +330,9 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 
 /* 목소리 */
 let koVoice=null;
-function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();koVoice=vs.find(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith('ko'))||null;}
+// 다른 게임(연우 읽어 주기)과 같은 목소리: 한국어 → 구글 목소리 우선 → 기기 목소리
+function pickVoice(){if(!('speechSynthesis' in window))return;const n=l=>String(l||'').toLowerCase().replace('_','-');const c=speechSynthesis.getVoices().filter(v=>n(v.lang).startsWith('ko'));
+  const sc=v=>(n(v.lang)==='ko-kr'?8:0)+(/google/i.test(v.name)?4:0)+(/한국|korean|yuna|heami|sunhi/i.test(v.name)?2:0)+(v.localService?1:0);koVoice=c.sort((a,b)=>sc(b)-sc(a))[0]||null;}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 let bubbleT=null,lastSay='';
 function say(t){
@@ -338,7 +340,7 @@ function say(t){
   bubbleT=setTimeout(()=>b.classList.remove('show'),Math.max(4000,t.length*170));
   if(!voiceOn||!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?~]/gu,''));
-    u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=1.0;u.pitch=1.35;u.volume=1;speechSynthesis.speak(u);}catch(e){}
+    u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=0.9;u.pitch=1;u.volume=1;speechSynthesis.speak(u);}catch(e){}
 }
 let lastCheer=0;
 function cheer(){const h=document.getElementById('helper');if(h){h.classList.add('cheer');clearTimeout(cheer.t);cheer.t=setTimeout(()=>h.classList.remove('cheer'),900);}const n=Date.now();if(n-lastCheer<3500||Math.random()<.45)return;lastCheer=n;say(pick(['우와, 예쁘다!','잘 어울려요!','멋져요!','반짝반짝 공주님!','정말 예뻐요!']));}
