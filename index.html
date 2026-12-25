@@ -312,20 +312,53 @@ function loopStart(kind){
   s.connect(f);f.connect(g);g.connect(master);s.start();loopSrc={s,g};
 }
 function loopStop(){if(!loopSrc)return;const {s,g}=loopSrc;g.gain.linearRampToValueAtTime(0,AC.currentTime+.12);s.stop(AC.currentTime+.15);loopSrc=null;}
-/* 배경 음악 (직접 만든 오르골 멜로디) */
-const MEL=[76,79,84,79,81,79,76,74,76,79,81,84,83,79,76,0,74,77,81,77,79,77,74,72,74,76,79,76,72,0,0,0];
-const BASS=[48,53,55,48,50,53,55,48];
+/* 배경 음악: 저작권이 끝난 클래식 명곡을 게임이 직접 연주해요 (녹음 파일 없음) */
+const SONGS=[
+ {n:'캉캉',bpm:330,beat:2,style:'oompah',drums:1,
+  mel:'C5:2 D5 F5 E5 D5 G5:2 G5:2 G5 A5 E5 F5 D5:2 D5:2 D5 F5 E5 D5 C5 C6 B5 A5 G5 F5 E5 D5 C5:2 D5 F5 E5 D5 G5:2 G5:2 G5 A5 E5 F5 D5:2 D5:2 D5 F5 E5 D5 C5 G5 D5 E5 C5:2 r:2',
+  bass:'C3:6 G2:8 G2:4 G2:4 C3:8 C3:6 G2:8 G2:4 G2:4 C3:8'},
+ {n:'터키 행진곡',bpm:500,beat:2,style:'oompah',drums:1,
+  mel:'B4 A4 G#4 A4 C5:4 D5 C5 B4 C5 E5:4 F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5 C6:4 A5:2 C6:2 B5:2 A5:2 G5:2 A5:2 B5:2 A5:2 G5:2 A5:2 B5:2 A5:2 G5:2 F#5:2 E5:4',
+  bass:'A2m:8 A2m:8 A2m:8 A2m:8 A2m:8 E2:8 E2:8 E2:8'},
+ {n:'아이네 클라이네 나흐트무지크',bpm:290,beat:2,style:'alberti',
+  mel:'G5:2 r D5 G5:2 r D5 G5 D5 G5 B5 D6:4 C6:2 r A5 C6:2 r A5 C6 A5 F#5 A5 D5:4',
+  bass:'G2:8 G2:8 D2:8 D2:8'},
+ {n:'환희의 송가',bpm:138,beat:1,style:'oompah',drums:1,
+  mel:'E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5:1.5 D5:.5 D5:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2 D5 D5 E5 C5 D5 E5:.5 F5:.5 E5 C5 D5 E5:.5 F5:.5 E5 D5 C5 D5 G4:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2',
+  bass:'C3:4 G2:4 C3:4 G2:4 C3:4 G2:4 C3:4 G2:2 C3:2 G2:4 C3:4 G2:4 C3:2 G2:2 C3:4 G2:4 C3:4 G2:2 C3:2'},
+ {n:'아름답고 푸른 도나우',bpm:170,beat:1,style:'waltz',
+  mel:'D4 D4 F#4 A4:3 A5 r A5 F#5 r F#5 D4 D4 F#4 A4:3 A5 r A5 G5 r G5 C#4 C#4 E4 B4:3 B5 r B5 G5 r G5 C#4 C#4 E4 B4:3 B5 r B5 F#5 r F#5 D4 D4 F#4 A4:3 D6 r D6 A5 r A5 D5:6',
+  bass:'D3:12 D3:6 A2:6 A2:12 A2:6 D3:6 D3:12 D3:6'}
+];
+const NOTE_I={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function parseSeq(s){return s.trim().split(/\s+/).map(tk=>{const [nm,d]=tk.split(':');const len=d?+d:1;if(nm==='r')return{m:0,len};
+  const mm=nm.match(/^([A-G])([#b]?)(\d)(m?)$/);let m=12*(+mm[3]+1)+NOTE_I[mm[1]]+(mm[2]==='#'?1:mm[2]==='b'?-1:0);return{m,len,minor:mm[4]==='m'};});}
+SONGS.forEach(s=>{s.M=parseSeq(s.mel);s.B=parseSeq(s.bass);});
 const mf=m=>440*Math.pow(2,(m-69)/12);
-let mIdx=0,mNext=0,mTimer=null;
+let mTimer=null,song=null,songI=Math.floor(Math.random()*SONGS.length),songRep=0,mT=0,mi=0,bT=0,bi=0;
+function playSong(i){song=SONGS[(i+SONGS.length)%SONGS.length];songI=SONGS.indexOf(song);songRep=0;mi=0;bi=0;if(AC){mT=bT=AC.currentTime+.25;}}
+function musicNote(m,t,len,sec){
+  const dur=Math.max(.18,Math.min(1.2,len*sec*1.1));
+  tone(mf(m),dur,'triangle',.05,t);tone(mf(m+12),dur*.55,'sine',.016,t);
+}
+function bassEvent(ev,t,sec){
+  const s=song,third=ev.minor?3:4,steps=Math.max(1,Math.round(ev.len/s.beat)),bs=s.beat*sec;
+  for(let k=0;k<steps;k++){const tt=t+k*bs;const r=ev.m;
+    if(s.style==='waltz'){if(k%3===0)tone(mf(r),bs*1.6,'triangle',.05,tt);else{tone(mf(r+12+third),bs*.7,'sine',.022,tt);tone(mf(r+19),bs*.7,'sine',.018,tt);}}
+    else if(s.style==='alberti'){const a=[0,19,12+third,19][k%4];tone(mf(r+a+(a?0:12)),bs*1.1,'triangle',a?.022:.04,tt);}
+    else{if(k%2===0)tone(mf(r),bs*1.3,'triangle',.055,tt);else{tone(mf(r+12+third),bs*.6,'sine',.022,tt);tone(mf(r+19),bs*.6,'sine',.02,tt);}}
+    if(s.drums){if(k%2===0)tone(120,.12,'sine',.09,tt,48);else noise(.05,5000,.05,tt,'highpass');}
+  }
+}
 function startMusic(){
-  if(mTimer||!AC)return;mNext=AC.currentTime+.3;
+  if(mTimer||!AC)return;if(!song)playSong(songI);mT=bT=AC.currentTime+.3;
   mTimer=setInterval(()=>{
-    while(mNext<AC.currentTime+.6){
-      const t=mNext-AC.currentTime;
-      if(musicOn&&t>=0){const n=MEL[mIdx%MEL.length];if(n){tone(mf(n),.7,'sine',.04,t);tone(mf(n+12),.35,'sine',.012,t);}
-        if(mIdx%4===0)tone(mf(BASS[(mIdx/4|0)%BASS.length]),1.2,'triangle',.028,t);}
-      mIdx++;mNext+=.34;
-    }
+    if(!song)return;const now=AC.currentTime,sec=60/song.bpm;
+    if(mT<now-1){mT=bT=now+.1;}
+    while(mT<now+.6&&mi<song.M.length){const ev=song.M[mi++];const t=mT-now;if(musicOn&&ev.m&&t>=0)musicNote(ev.m,t,ev.len,sec);mT+=ev.len*sec;}
+    while(bT<now+.6&&bi<song.B.length){const ev=song.B[bi++];const t=bT-now;if(musicOn&&t>=0)bassEvent(ev,t,sec);bT+=ev.len*sec;}
+    if(mi>=song.M.length&&bi>=song.B.length&&mT<now+.6){const t0=Math.max(mT,bT);
+      if(++songRep<Math.max(2,Math.ceil(28/(song.M.reduce((x,e)=>x+e.len,0)*sec)))){mi=bi=0;mT=bT=t0;}else{const nx=SONGS[(songI+1)%SONGS.length];song=nx;songI=SONGS.indexOf(nx);songRep=0;mi=bi=0;mT=bT=t0+.6;}}
   },120);
 }
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend();speechSynthesis&&speechSynthesis.cancel();}else AC.resume();});
@@ -758,6 +791,7 @@ function confetti(){
 function spin(){E.dance('spin');SFX.whoosh();setTimeout(()=>SFX.sparkle(),500);E.spark(E.spinLocalToWorld(new E.THREE.Vector3(0,1.4,.5)),26,1.4);}
 function cheerFairies(ms){E.cheerFairies(ms);}
 function enterBall(){
+  if(song!==SONGS[0])playSong(0);
   showScreen('scBall');E.mount($('#ballStage'));E.view('stage',true);E.faceFront();
   const idol=S.dress.shape==='idol',pet=mode==='pet';$('#ballBg').innerHTML=sceneSVG(pet?'garden':idol?'concert':'ball');
   E.fairies(true,BALL_F);E.spots(idol);
