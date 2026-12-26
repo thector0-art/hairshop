@@ -180,10 +180,6 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
 .ghost svg{width:100%;height:100%}
 #cursor{position:absolute;width:70px;height:70px;font-size:56px;margin:-95px 0 0 -10px;pointer-events:none;z-index:60;display:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
 
-#rotate{position:fixed;inset:0;background:linear-gradient(160deg,#ffe3f1,#f1dcff);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:999;color:#ff4f9a;font-weight:900;font-size:34px;text-align:center;font-family:inherit}
-#rotate .r{font-size:120px;animation:rot 2s ease-in-out infinite}
-@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-@media (orientation:portrait){#rotate{display:flex}}
 </style>
 <body>
 <div id="viewport"><div id="stage">
@@ -254,7 +250,6 @@ button{font-family:inherit;cursor:pointer;touch-action:none}
  <div id="loading"><div>💖</div>헤어살롱 준비 중...</div>
 
 </div></div>
-<div id="rotate"><div class="r">📱</div>탭을 옆으로 눕혀 주세요!</div>
 <div id="nogl" class="hide">이 기기에서는 3D 화면을 열 수 없어요.<br>크롬을 최신으로 바꾼 뒤 다시 열어 주세요.</div>
 
 <script type="module">
@@ -464,6 +459,8 @@ $('#bHome').onclick=()=>{SFX.tap();go('title');};
 $('#bMusic').onclick=()=>{musicOn=!musicOn;$('#bMusic').classList.toggle('off',!musicOn);SFX.tap();};
 $('#bVoice').onclick=()=>{voiceOn=!voiceOn;$('#bVoice').classList.toggle('off',!voiceOn);$('#bVoice').textContent=voiceOn?'🔊':'🔇';if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();SFX.tap();};
 $('#bFull').onclick=()=>{SFX.tap();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else goFull();};
+function lockLand(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
+addEventListener('pointerdown',lockLand,{once:true});lockLand();
 function goFull(){const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>{});}
 $('#lulu').innerHTML=LULU();
 $('#lulu').addEventListener('pointerdown',()=>{SFX.tap();if(lastSay)say(lastSay);});
