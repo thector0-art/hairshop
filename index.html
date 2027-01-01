@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="https://thector0-art.github.io/playground/play/play.js" data-game="salon"></script><!-- 놀이 기록 (놀이터 play 폴더) -->
 <script src="https://thector0-art.github.io/playground/voice/voice.js" data-game="salon"></script><!-- 캐릭터 목소리 (놀이터 voice 폴더). 없으면 기기 음성 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffb6d5">
@@ -843,6 +844,7 @@ $('#bShot').onclick=async()=>{
 };
 function downloadImg(url){const a=document.createElement('a');const d=new Date();a.href=url;a.download=`공주님사진_${dateStr(d).replace(/\./g,'')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}.jpg`;document.body.appendChild(a);a.click();a.remove();}
 function showPhoto(url,fresh,albumIdx){
+  if(fresh)window.PGPlay?.mark('꾸미고 사진 찍기');
   const m=$('#modal');m.innerHTML='';m.classList.remove('hide');
   m.appendChild(el('img')).src=url;
   const bx=el('div');bx.id='modalBtns';m.appendChild(bx);
